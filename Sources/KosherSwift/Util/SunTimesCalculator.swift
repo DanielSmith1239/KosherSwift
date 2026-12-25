@@ -15,18 +15,24 @@ public final class SunTimesCalculator: HorizonAdjustingCalculator, AstronomicalC
 
     /// - SeeAlso: `getUtcSunrise()`
     public func getUtcSunrise(date: Date, location: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
-        let localDate = Self.localDate(date, location)
-        let elevation = adjustForElevation ? (location.elevation ?? 0) : 0
-        let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
-        return Self.getTimeUTC(localDate, location, adjustedZenith, isSunrise: true)
+        let key = ResultKey(location, .sunrise, zenith: zenith, adjustForElevation: adjustForElevation)
+        return cached(Self.julianDay(date, location), key) {
+            let localDate = Self.localDate(date, location)
+            let elevation = elevation(for: .sunrise, at: location, adjust: adjustForElevation)
+            let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
+            return Self.getTimeUTC(localDate, location, adjustedZenith, isSunrise: true)
+        }
     }
 
     /// - SeeAlso: `getUtcSunset()`
     public func getUtcSunset(date: Date, location: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
-        let localDate = Self.localDate(date, location)
-        let elevation = adjustForElevation ? (location.elevation ?? 0) : 0
-        let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
-        return Self.getTimeUTC(localDate, location, adjustedZenith, isSunrise: false)
+        let key = ResultKey(location, .sunset, zenith: zenith, adjustForElevation: adjustForElevation)
+        return cached(Self.julianDay(date, location), key) {
+            let localDate = Self.localDate(date, location)
+            let elevation = elevation(for: .sunset, at: location, adjust: adjustForElevation)
+            let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
+            return Self.getTimeUTC(localDate, location, adjustedZenith, isSunrise: false)
+        }
     }
 
     /// Halfway between sunrise and sunset (zenith 90°, no elevation), as in KosherJava.

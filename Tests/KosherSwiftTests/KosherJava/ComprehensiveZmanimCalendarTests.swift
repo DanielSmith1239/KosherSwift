@@ -2,11 +2,11 @@
 //  ComprehensiveZmanimCalendarTests.swift
 //  KosherSwiftTests
 //
-//  Port of KosherJava master's ComprehensiveZmanimCalendarTest.java: every zman at Lakewood, NJ on 17 October 2017,
+//  Port of KosherJava 3.1.0's ComprehensiveZmanimCalendarTest.java: every zman at Lakewood, NJ on 17 October 2017,
 //  checked against KosherJava's golden output. KosherSwift's ComplexZmanimCalendar is KosherJava's
-//  ComprehensiveZmanimCalendar (renamed in master), and the first column keeps KosherJava's method name.
+//  ComprehensiveZmanimCalendar (renamed in 3.0.0), and the first column keeps KosherJava's method name.
 //
-//  Not ported: the polar zmanim, which KosherSwift doesn't have, and the molad and kiddush levana zmanim. KosherJava's
+//  Not ported: the molad and kiddush levana zmanim. KosherJava's
 //  ComprehensiveZmanimCalendar returns those only on the day they fall, while KosherSwift has them on JewishCalendar for
 //  the whole month; SpecialDayZmanimTests covers them.
 //
@@ -50,7 +50,7 @@ final class ComprehensiveZmanimCalendarTests: XCTestCase {
         ("getBeginCivilTwilight", .date { $0.civilTwilightStart }, "2017-10-17T10:42:27.439221886Z"),
         ("getBeginNauticalTwilight", .date { $0.nauticalTwilightStart }, "2017-10-17T10:10:57.242471901Z"),
         ("getCandleLighting", .date { $0.getCandleLighting() }, "2017-10-17T21:55:59.201432122Z"),
-        ("getChatzosHalayla", .date { $0.getSolarMidnight() }, "2017-10-18T04:42:06.833038724Z"),
+        ("getChatzosHalayla", .date { $0.chatzosHalayla() }, "2017-10-18T04:42:06.833038724Z"),
         ("getChatzosHayom", .date { $0.chatzos() }, "2017-10-17T16:42:12.781249470Z"),
         ("getChatzosHayomAsHalfDay", .date { $0.chatzosAsHalfDay() }, "2017-10-17T16:41:55.302308378Z"),
         ("getEndAstronomicalTwilight", .date { $0.astronomicalTwilightEnd }, "2017-10-17T23:44:09.707296295Z"),
@@ -72,7 +72,7 @@ final class ComprehensiveZmanimCalendarTests: XCTestCase {
         ("getMinchaKetanaAteretTorah", .date { $0.minchaKetanaAteretTorah() }, "2017-10-17T20:13:27.414333739Z"),
         ("getMinchaKetanaBaalHatanya", .date { $0.minchaKetanaBaalHatanya() }, "2017-10-17T19:57:57.216239627Z"),
         ("getMinchaKetanaGRA", .date { $0.calculateMinchaKetana() }, "2017-10-17T19:55:37.576797224Z"),
-        ("getMinchaKetanaGRAFixedLocalChatzosToSunset", .date { $0.minchaKetanaGRAFixedLocalChatzosToSunset() }, "2017-10-17T20:02:16.630Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
+        ("getMinchaKetanaGRAFixedLocalChatzosToSunset", .date { $0.minchaKetanaGRAFixedLocalChatzosToSunset() }, "2017-10-17T20:01:53.536598735Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
         ("getMisheyakir10Point2Degrees", .date { $0.misheyakir10Point2Degrees() }, "2017-10-17T10:20:22.960720797Z"),
         ("getMisheyakir11Degrees", .date { $0.misheyakir11Degrees() }, "2017-10-17T10:16:11.433376090Z"),
         ("getMisheyakir11Point5Degrees", .date { $0.misheyakir11Point5Degrees() }, "2017-10-17T10:13:34.311221155Z"),
@@ -98,7 +98,12 @@ final class ComprehensiveZmanimCalendarTests: XCTestCase {
         ("getPlagHaminchaAteretTorah", .date { $0.plagHaminchaAteretTorah() }, "2017-10-17T21:33:43.307882929Z"),
         ("getPlagHaminchaBaalHatanya", .date { $0.plagHaminchaBaalHatanya() }, "2017-10-17T21:07:57.941084608Z"),
         ("getPlagHaminchaGRA", .date { $0.calculatePlagHamincha() }, "2017-10-17T21:04:48.389114669Z"),
-        ("getPlagHaminchaGRAFixedLocalChatzosToSunset", .date { $0.plagHaminchaGRAFixedLocalChatzosToSunset() }, "2017-10-17T21:08:27.710Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
+        ("getPlagHaminchaGRAFixedLocalChatzosToSunset", .date { $0.plagHaminchaGRAFixedLocalChatzosToSunset() }, "2017-10-17T21:07:56.369015426Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
+        ("getPolarPlagHaminchaBenIshChai", .date { $0.polarPlagHaminchaBenIshChai() }, nil),
+        ("getPolarPlagHaminchaTeshuvosVehanhagos", .date { $0.polarPlagHaminchaTeshuvosVehanhagos() }, nil),
+        ("getPolarStartOfDayTeshuvosVehanhagos", .date { $0.polarStartOfDayTeshuvosVehanhagos() }, nil),
+        ("getPolarSunriseBenIshChai", .date { $0.polarSunriseBenIshChai() }, nil),
+        ("getPolarSunsetBenIshChai", .date { $0.polarSunsetBenIshChai() }, nil),
         ("getSamuchLeMinchaKetana16Point1Degrees", .date { $0.samuchLeMinchaKetana16Point1Degrees() }, "2017-10-17T20:08:03.130551447Z"),
         ("getSamuchLeMinchaKetana72Minutes", .date { $0.samuchLeMinchaKetana72Minutes() }, "2017-10-17T20:03:57.251870246Z"),
         ("getSamuchLeMinchaKetanaGRA", .date { $0.samuchLeMinchaKetanaGRA() }, "2017-10-17T19:27:57.251870246Z"),
@@ -139,7 +144,7 @@ final class ComprehensiveZmanimCalendarTests: XCTestCase {
         ("getSofZmanShmaAteretTorah", .date { $0.latestShemaAteretTorah() }, "2017-10-17T13:16:04.767877951Z"),
         ("getSofZmanShmaBaalHatanya", .date { $0.latestShemaBaalHatanya() }, "2017-10-17T13:53:53.447045725Z"),
         ("getSofZmanShmaGRA", .date { $0.latestShemaGra() }, "2017-10-17T13:55:53.352746510Z"),
-        ("getSofZmanShmaGRASunriseToFixedLocalChatzos", .date { $0.latestShemaGRASunriseToFixedLocalChatzos() }, "2017-10-17T14:03:04.688Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
+        ("getSofZmanShmaGRASunriseToFixedLocalChatzos", .date { $0.latestShemaGRASunriseToFixedLocalChatzos() }, "2017-10-17T14:03:24.504508319Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
         ("getSofZmanShmaMGA120Minutes", .date { $0.latestShemaMGA120Minutes() }, "2017-10-17T12:55:53.352746510Z"),
         ("getSofZmanShmaMGA16Point1Degrees", .date { $0.latestShemaMGA16Point1Degrees() }, "2017-10-17T13:15:41.190121239Z"),
         ("getSofZmanShmaMGA16Point1DegreesToFixedLocalChatzos", .date { $0.latestShemaMGA16Point1DegreesToFixedLocalChatzos() }, "2017-10-17T13:23:13.912869066Z"),
@@ -158,7 +163,7 @@ final class ComprehensiveZmanimCalendarTests: XCTestCase {
         ("getSofZmanTfilaAteretTorah", .date { $0.latestTefilahAteretTorah() }, "2017-10-17T14:20:17.482717303Z"),
         ("getSofZmanTfilaBaalHatanya", .date { $0.latestTefilaBaalHatanya() }, "2017-10-17T14:49:54.026921710Z"),
         ("getSofZmanTfilaGRA", .date { $0.latestTefilaGra() }, "2017-10-17T14:51:14.002600466Z"),
-        ("getSofZmanTfilaGRASunriseToFixedLocalChatzos", .date { $0.latestTefilaGRASunriseToFixedLocalChatzos() }, "2017-10-17T15:01:02.326Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
+        ("getSofZmanTfilaGRASunriseToFixedLocalChatzos", .date { $0.latestTefilaGRASunriseToFixedLocalChatzos() }, "2017-10-17T15:01:15.538282878Z"), // KosherJava 2.5.0. Master switched this zman from elevation-adjusted to sea-level sunrise/sunset
         ("getSofZmanTfilaMGA120Minutes", .date { $0.latestTefilaMGA120Minutes() }, "2017-10-17T14:11:14.002600466Z"),
         ("getSofZmanTfilaMGA16Point1Degrees", .date { $0.latestTefilaMGA16Point1Degrees() }, "2017-10-17T14:24:24.846859607Z"),
         ("getSofZmanTfilaMGA18Degrees", .date { $0.latestTefilaMGA18Degrees() }, "2017-10-17T14:21:05.584452257Z"),

@@ -3,7 +3,7 @@
 //  KosherSwiftTests
 //
 //  Regression tests for logic that diverged from KosherJava. Every expected value here was produced by KosherJava
-//  (2.5.0, or master where noted) and is asserted the same way in Tests/KosherJavaParity/KosherJavaParity.java,
+//  3.1.0 and is asserted the same way in Tests/KosherJavaParity/KosherJavaParity.java,
 //  so both libraries are held to identical answers.
 //
 
@@ -170,34 +170,34 @@ final class KosherJavaParityTests: XCTestCase {
     // MARK: - Zmanim
 
     /// KosherJava GeoLocation("Apia", -13.8333, -171.7667, Pacific/Apia).getAntimeridianAdjustment() == -1,
-    /// getSeaLevelSunrise() on 15 Jun 2025 == 1749923284242 (06:48 local), getSeaLevelSunset() == 1749964017721.
+    /// getSeaLevelSunrise() on 15 Jun 2025 == 1749923285378 (06:48 local), getSeaLevelSunset() == 1749964016585.
     func testAntimeridianLocation() {
         XCTAssertEqual(apia.antimeridianAdjustment, -1)
         XCTAssertEqual(apia.localMeanTimeOffset, -88024008, accuracy: 1)
         let cal = ZmanimCalendar(location: apia, date: date(2025, 6, 15, in: apia))
-        assertInstant(cal.seaLevelSunrise, 1749923284242)
-        assertInstant(cal.seaLevelSunset, 1749964017721)
+        assertInstant(cal.seaLevelSunrise, 1749923285378)
+        assertInstant(cal.seaLevelSunset, 1749964016585)
     }
 
     /// KosherJava ComplexZmanimCalendar.getFixedLocalChatzos() on 15 Jun 2025 (New York 1750006561440, Apia 1749943624008),
-    /// with getSeaLevelSunrise() in New York as a control (1749979456066).
+    /// with getSeaLevelSunrise() in New York as a control (1749979457651).
     func testFixedLocalChatzos() {
         let ny = ComplexZmanimCalendar(location: newYork, date: date(2025, 6, 15, in: newYork))
         assertInstant(ny.getFixedLocalChatzos(), 1750006561440)
-        assertInstant(ny.seaLevelSunrise, 1749979456066)
+        assertInstant(ny.seaLevelSunrise, 1749979457651)
         let samoa = ComplexZmanimCalendar(location: apia, date: date(2025, 6, 15, in: apia))
         assertInstant(samoa.getFixedLocalChatzos(), 1749943624008)
     }
 
     /// KosherJava: getPlagHamincha16Point1Degrees() etc. are null in London on 21 Jun 2025 because the sun never reaches
-    /// 16.1° below the horizon; the GRA getPlagHamincha() is 1750531057068.
+    /// 16.1° below the horizon; the GRA getPlagHamincha() is 1750531055308.
     func testDegreeBasedZmanimAreNilWhenAlosDoesNotOccur() {
         let cal = ComplexZmanimCalendar(location: london, date: date(2025, 6, 21, in: london))
         XCTAssertNil(cal.alos16Point1Degrees())
         XCTAssertNil(cal.plagHamincha16Point1Degrees())
         XCTAssertNil(cal.minchaGedola16Point1Degrees())
         XCTAssertNil(cal.minchaKetana16Point1Degrees())
-        assertInstant(cal.calculatePlagHamincha(), 1750531057068)
+        assertInstant(cal.calculatePlagHamincha(), 1750531055308)
     }
 
     /// Second night of Rosh Hashana 5785 (Thu 3 Oct 2024): candle lighting is 13.5 minutes before 7.083° tzeis,
@@ -216,10 +216,10 @@ final class KosherJavaParityTests: XCTestCase {
         XCTAssertNil(cal.candleLighting())
     }
 
-    /// Tisha B'Av 5785 (Sun 3 Aug 2025) starts at sunset on Shabbos 2 Aug: KosherJava getSeaLevelSunset() == 1754179798622.
+    /// Tisha B'Av 5785 (Sun 3 Aug 2025) starts at sunset on Shabbos 2 Aug: KosherJava getSeaLevelSunset() == 1754179797238.
     func testTishaBeavStartsTheEveningBefore() {
         let cal = ComplexZmanimCalendar(location: newYork, date: date(2025, 8, 1, in: newYork))
-        assertInstant(cal.getTaanisStartTime(), 1754179798622)
+        assertInstant(cal.getTaanisStartTime(), 1754179797238)
     }
 
     // MARK: - Daf Yomi Yerushalmi (KosherJava master YerushalmiYomiCalculator)

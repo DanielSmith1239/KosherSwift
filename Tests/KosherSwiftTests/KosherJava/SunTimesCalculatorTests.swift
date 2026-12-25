@@ -2,8 +2,8 @@
 //  SunTimesCalculatorTests.swift
 //  KosherSwiftTests
 //
-//  Port of KosherJava master's util/SunTimesCalculatorTest.java, asserted to the same 1e-8 hours.
-//  The three UnsupportedOperationException tests aren't ported: the Swift class simply doesn't have those methods.
+//  Port of KosherJava 3.1.0's util/SunTimesCalculatorTest.java, asserted to the same 1e-8 hours.
+//  The three UnsupportedOperationException tests aren't ported: Swift returns NaN instead of throwing.
 //
 
 import XCTest

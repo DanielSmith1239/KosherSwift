@@ -93,7 +93,10 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     private static let ateretTorahSunsetOffset = 40.0
     
     public func copy(withDate date: Date) -> ComplexZmanimCalendar {
-        ComplexZmanimCalendar(location: location, date: date, astronomicalCalculator: astronomicalCalculator, shouldUseElevation: shouldUseElevation, candleLightingOffset: candleLightingOffset)
+        let copy = ComplexZmanimCalendar(location: location, date: date, astronomicalCalculator: astronomicalCalculator, shouldUseElevation: shouldUseElevation, candleLightingOffset: candleLightingOffset)
+        copy.useAstronomicalChatzos = useAstronomicalChatzos
+        copy.useAstronomicalChatzosForOtherZmanim = useAstronomicalChatzosForOtherZmanim
+        return copy
     }
     
     // TODO
@@ -300,7 +303,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   documentation.
     /// - SeeAlso: `shaahZmanis120MinutesZmanis()`, `alos120()`, `tzeis120()`, `plagHamincha26Degrees()`,
     ///   `plagHamincha120Minutes()`
-    public func plagHamincha120MinutesZmanis() -> Date? { calculatePlagHamincha(alos120Zmanis(), tzeis120Zmanis()) }
+    public func plagHamincha120MinutesZmanis() -> Date? { calculatePlagHamincha(alos120Zmanis(), tzeis120Zmanis(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* according to the Magen
     /// Avraham with the day starting 120 minutes before sunrise and ending 120 minutes after sunset. This is calculated
@@ -316,7 +319,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis120Minutes()`, `plagHamincha26Degrees()`
-    public func plagHamincha120Minutes() -> Date? { calculatePlagHamincha(alos120(), tzeis120()) }
+    public func plagHamincha120Minutes() -> Date? { calculatePlagHamincha(alos120(), tzeis120(), synchronous: true) }
 
     /// Method to return *alos* (dawn) calculated as 60 minutes before sunrise. This is the time to walk the distance of
     /// 4 *Mil* at 15 minutes a *Mil*. This seems to be the opinion of the [Chavas
@@ -618,7 +621,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis19Point8Degrees()`, `alos19Point8Degrees()`
-    public func latestShemaMGA19Point8Degrees() -> Date? { calculateLatestZmanShema(alos19Point8Degrees(), tzeis19Point8Degrees()) }
+    public func latestShemaMGA19Point8Degrees() -> Date? { calculateLatestZmanShema(alos19Point8Degrees(), tzeis19Point8Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 16.1° before
@@ -631,7 +634,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `alos16Point1Degrees()`
-    public func latestShemaMGA16Point1Degrees() -> Date? { calculateLatestZmanShema(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func latestShemaMGA16Point1Degrees() -> Date? { calculateLatestZmanShema(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 18° before
@@ -644,7 +647,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis18Degrees()`, `alos18Degrees()`
-    public func latestShemaMGA18Degrees() -> Date? { calculateLatestZmanShema(alos18Degrees(), tzeis18Degrees()) }
+    public func latestShemaMGA18Degrees() -> Date? { calculateLatestZmanShema(alos18Degrees(), tzeis18Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 72 minutes
@@ -672,7 +675,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis72MinutesZmanis()`, `alos72Zmanis()`
-    public func latestShemaMGA72MinutesZmanis() -> Date? { calculateLatestZmanShema(alos72Zmanis(), tzeis72Zmanis()) }
+    public func latestShemaMGA72MinutesZmanis() -> Date? { calculateLatestZmanShema(alos72Zmanis(), tzeis72Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite *Shema* in the morning) according to the
     /// opinion of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 90
@@ -685,7 +688,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90Minutes()`, `alos90()`
-    public func latestShemaMGA90Minutes() -> Date? { calculateLatestZmanShema(alos90(), tzeis90()) }
+    public func latestShemaMGA90Minutes() -> Date? { calculateLatestZmanShema(alos90(), tzeis90(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 90 minutes
@@ -698,7 +701,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90MinutesZmanis()`, `alos90Zmanis()`
-    public func latestShemaMGA90MinutesZmanis() -> Date? { calculateLatestZmanShema(alos90Zmanis(), tzeis90Zmanis()) }
+    public func latestShemaMGA90MinutesZmanis() -> Date? { calculateLatestZmanShema(alos90Zmanis(), tzeis90Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 96 minutes
@@ -711,7 +714,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis96Minutes()`, `alos96()`
-    public func latestShemaMGA96Minutes() -> Date? { calculateLatestZmanShema(alos96(), tzeis96()) }
+    public func latestShemaMGA96Minutes() -> Date? { calculateLatestZmanShema(alos96(), tzeis96(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 96 minutes
@@ -724,7 +727,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis96MinutesZmanis()`, `alos96Zmanis()`
-    public func latestShemaMGA96MinutesZmanis() -> Date? { calculateLatestZmanShema(alos96Zmanis(), tzeis96Zmanis()) }
+    public func latestShemaMGA96MinutesZmanis() -> Date? { calculateLatestZmanShema(alos96Zmanis(), tzeis96Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite *Shema* in the morning) calculated as 3 hours
     /// (regular clock hours and not *sha'os zmaniyos*) before `chatzos()`. Generally known as part of the "Komarno"
@@ -746,7 +749,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `chatzos()`, `latestTefila2HoursBeforeChatzos()`
-    public func latestShema3HoursBeforeChatzos() -> Date? { AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: -180 * AstronomicalCalendar.minuteMillis) }
+    public func latestShema3HoursBeforeChatzos() -> Date? {
+        nilIfBeforeSunrise(AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: -180 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns the latest *zman krias shema* (time to recite Shema in the morning) according to the opinion
     /// of the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 120 minutes
@@ -760,7 +765,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis120Minutes()`, `alos120()`
-    public func latestShemaMGA120Minutes() -> Date? { calculateLatestZmanShema(alos120(), tzeis120()) }
+    public func latestShemaMGA120Minutes() -> Date? { calculateLatestZmanShema(alos120(), tzeis120(), synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite *Shema* in the morning) based on the opinion
     /// that the day starts at *alos* 16.1° and ends at sea level sunset. This is the opinion of the
@@ -803,7 +808,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis19Point8Degrees()`, `alos19Point8Degrees()`
-    public func latestTefilaMGA19Point8Degrees() -> Date? { calculateLatestTefila(alos19Point8Degrees(), tzeis19Point8Degrees()) }
+    public func latestTefilaMGA19Point8Degrees() -> Date? { calculateLatestTefila(alos19Point8Degrees(), tzeis19Point8Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 16.1° before
@@ -816,7 +821,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `alos16Point1Degrees()`
-    public func latestTefilaMGA16Point1Degrees() -> Date? { calculateLatestTefila(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func latestTefilaMGA16Point1Degrees() -> Date? { calculateLatestTefila(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 18° before sunrise.
@@ -829,7 +834,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis18Degrees()`, `alos18Degrees()`
-    public func latestTefilaMGA18Degrees() -> Date? { calculateLatestTefila(alos18Degrees(), tzeis18Degrees()) }
+    public func latestTefilaMGA18Degrees() -> Date? { calculateLatestTefila(alos18Degrees(), tzeis18Degrees(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 72 minutes before
@@ -856,7 +861,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis72MinutesZmanis()`, `alos72Zmanis()`
-    public func latestTefilaMGA72MinutesZmanis() -> Date? { calculateLatestTefila(alos72Zmanis(), tzeis72Zmanis()) }
+    public func latestTefilaMGA72MinutesZmanis() -> Date? { calculateLatestTefila(alos72Zmanis(), tzeis72Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 90 minutes before
@@ -869,7 +874,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90Minutes()`, `alos90()`
-    public func latestTefilaMGA90Minutes() -> Date? { calculateLatestTefila(alos90(), tzeis90()) }
+    public func latestTefilaMGA90Minutes() -> Date? { calculateLatestTefila(alos90(), tzeis90(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to the morning prayers) according to the opinion of the [Magen
     /// Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 90 minutes *zmaniyos*
@@ -882,7 +887,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90MinutesZmanis()`, `alos90Zmanis()`
-    public func latestTefilaMGA90MinutesZmanis() -> Date? { calculateLatestTefila(alos90Zmanis(), tzeis90Zmanis()) }
+    public func latestTefilaMGA90MinutesZmanis() -> Date? { calculateLatestTefila(alos90Zmanis(), tzeis90Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 96 minutes before
@@ -895,7 +900,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis96Minutes()`, `alos96()`
-    public func latestTefilaMGA96Minutes() -> Date? { calculateLatestTefila(alos96(), tzeis96()) }
+    public func latestTefilaMGA96Minutes() -> Date? { calculateLatestTefila(alos96(), tzeis96(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to the morning prayers) according to the opinion of the [Magen
     /// Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 96 minutes *zmaniyos*
@@ -908,7 +913,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90MinutesZmanis()`, `alos90Zmanis()`
-    public func latestTefilaMGA96MinutesZmanis() -> Date? { calculateLatestTefila(alos96Zmanis(), tzeis96Zmanis()) }
+    public func latestTefilaMGA96MinutesZmanis() -> Date? { calculateLatestTefila(alos96Zmanis(), tzeis96Zmanis(), synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite the morning prayers) according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 120 minutes before
@@ -922,7 +927,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis120Minutes()`, `alos120()`
-    public func latestTefilaMGA120Minutes() -> Date? { calculateLatestTefila(alos120(), tzeis120()) }
+    public func latestTefilaMGA120Minutes() -> Date? { calculateLatestTefila(alos120(), tzeis120(), synchronous: true) }
 
     /// This method returns the time of *mincha gedola* according to the Magen Avraham with the day starting and ending
     /// 16.1° below the horizon. This is the earliest time to pray *mincha*. For more information on this see the
@@ -934,7 +939,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `calculateMinchaGedolah()`, `calculateMinchaKetana()`
-    public func minchaGedola16Point1Degrees() -> Date? { calculateMinchaGedolah(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func minchaGedola16Point1Degrees() -> Date? { calculateMinchaGedolah(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// This method returns the time of *mincha gedola* according to the Magen Avraham with the day starting 72 minutes
     /// before sunrise and ending 72 minutes after sunset. This is the earliest time to pray *mincha*. For more
@@ -946,7 +951,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `alos72()`, `calculateMinchaGedolah()`, `calculateMinchaKetana()`
-    public func minchaGedola72Minutes() -> Date? { calculateMinchaGedolah(alos72(), tzeis72()) }
+    public func minchaGedola72Minutes() -> Date? { calculateMinchaGedolah(alos72(), tzeis72(), synchronous: true) }
 
     /// This method returns the time of *mincha ketana* according to the Magen Avraham with the day starting and ending
     /// 16.1° below the horizon. This is the preferred earliest time to pray *mincha* according to the opinion of the
@@ -959,7 +964,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `calculateMinchaGedolah()`, `calculateMinchaKetana()`
-    public func minchaKetana16Point1Degrees() -> Date? { calculateMinchaKetana(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func minchaKetana16Point1Degrees() -> Date? { calculateMinchaKetana(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// This method returns the time of *mincha ketana* according to the Magen Avraham with the day starting 72 minutes
     /// before sunrise and ending 72 minutes after sunset. This is the preferred earliest time to pray *mincha*
@@ -972,7 +977,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `calculateMinchaGedolah()`, `calculateMinchaKetana()`
-    public func minchaKetana72Minutes() -> Date? { calculateMinchaKetana(alos72(), tzeis72()) }
+    public func minchaKetana72Minutes() -> Date? { calculateMinchaKetana(alos72(), tzeis72(), synchronous: true) }
 
     /// This method returns the time of *plag hamincha* according to the Magen Avraham with the day starting 60 minutes
     /// before sunrise and ending 60 minutes after sunset. This is calculated as 10.75 hours after dawn. The formula
@@ -983,7 +988,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis60Minutes()`, `alos60()`, `tzeis60()`
-    public func plagHamincha60Minutes() -> Date? { calculatePlagHamincha(alos60(), tzeis60()) }
+    public func plagHamincha60Minutes() -> Date? { calculatePlagHamincha(alos60(), tzeis60(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* according to the Magen
     /// Avraham with the day starting 72 minutes before sunrise and ending 72 minutes after sunset. This is calculated
@@ -999,7 +1004,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis72Minutes()`
-    public func plagHamincha72Minutes() -> Date? { calculatePlagHamincha(alos72(), tzeis72()) }
+    public func plagHamincha72Minutes() -> Date? { calculatePlagHamincha(alos72(), tzeis72(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* according to the Magen
     /// Avraham with the day starting 90 minutes before sunrise and ending 90 minutes after sunset. This is calculated
@@ -1015,7 +1020,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis90Minutes()`
-    public func plagHamincha90Minutes() -> Date? { calculatePlagHamincha(alos90(), tzeis90()) }
+    public func plagHamincha90Minutes() -> Date? { calculatePlagHamincha(alos90(), tzeis90(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* according to the Magen
     /// Avraham with the day starting 96 minutes before sunrise and ending 96 minutes after sunset. This is calculated
@@ -1031,7 +1036,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `shaahZmanis96Minutes()`
-    public func plagHamincha96Minutes() -> Date? { calculatePlagHamincha(alos96(), tzeis96()) }
+    public func plagHamincha96Minutes() -> Date? { calculatePlagHamincha(alos96(), tzeis96(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha*. This is calculated as 10.75
     /// hours after dawn. The formula used is 10.75 * `shaahZmanis96MinutesZmanis()` after dawn. Since *plag* by this
@@ -1045,7 +1050,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   Circle where there is at least one day a year where the sun does not rise, and one where it does not
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
-    public func plagHamincha96MinutesZmanis() -> Date? { calculatePlagHamincha(alos96Zmanis(), tzeis96Zmanis()) }
+    public func plagHamincha96MinutesZmanis() -> Date? { calculatePlagHamincha(alos96Zmanis(), tzeis96Zmanis(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha*. This is calculated as 10.75
     /// hours after dawn. The formula used is 10.75 * `shaahZmanis90MinutesZmanis()` after dawn. Since *plag* by this
@@ -1059,7 +1064,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   Circle where there is at least one day a year where the sun does not rise, and one where it does not
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
-    public func plagHamincha90MinutesZmanis() -> Date? { calculatePlagHamincha(alos90Zmanis(), tzeis90Zmanis()) }
+    public func plagHamincha90MinutesZmanis() -> Date? { calculatePlagHamincha(alos90Zmanis(), tzeis90Zmanis(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha*. This is calculated as 10.75
     /// hours after `alos72Zmanis()`. The formula used is 10.75 * `shaahZmanis72MinutesZmanis()` after dawn. Since
@@ -1073,7 +1078,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   Circle where there is at least one day a year where the sun does not rise, and one where it does not
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
-    public func plagHamincha72MinutesZmanis() -> Date? { calculatePlagHamincha(alos72Zmanis(), tzeis72Zmanis()) }
+    public func plagHamincha72MinutesZmanis() -> Date? { calculatePlagHamincha(alos72Zmanis(), tzeis72Zmanis(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* based on the opinion that the
     /// day starts at *alos* 16.1° and ends at *tzais* 16.1°. This is calculated as 10.75 hours *zmaniyos* after dawn.
@@ -1089,7 +1094,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`
-    public func plagHamincha16Point1Degrees() -> Date? { calculatePlagHamincha(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func plagHamincha16Point1Degrees() -> Date? { calculatePlagHamincha(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* based on the opinion that the
     /// day starts at *alos* 19.8° and ends at *tzais* 19.8°. This is calculated as 10.75 hours *zmaniyos* after dawn.
@@ -1105,7 +1110,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis19Point8Degrees()`
-    public func plagHamincha19Point8Degrees() -> Date? { calculatePlagHamincha(alos19Point8Degrees(), tzeis19Point8Degrees()) }
+    public func plagHamincha19Point8Degrees() -> Date? { calculatePlagHamincha(alos19Point8Degrees(), tzeis19Point8Degrees(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* based on the opinion that the
     /// day starts at *alos* 26° and ends at *tzais* 26°. This is calculated as 10.75 hours *zmaniyos* after dawn. The
@@ -1121,7 +1126,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis26Degrees()`, `plagHamincha120Minutes()`
-    public func plagHamincha26Degrees() -> Date? { calculatePlagHamincha(alos26Degrees(), tzeis26Degrees()) }
+    public func plagHamincha26Degrees() -> Date? { calculatePlagHamincha(alos26Degrees(), tzeis26Degrees(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* based on the opinion that the
     /// day starts at *alos* 18° and ends at *tzais* 18°. This is calculated as 10.75 hours *zmaniyos* after dawn. The
@@ -1137,7 +1142,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   may not reach low enough below the horizon for this calculation, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis18Degrees()`
-    public func plagHamincha18Degrees() -> Date? { calculatePlagHamincha(alos18Degrees(), tzeis18Degrees()) }
+    public func plagHamincha18Degrees() -> Date? { calculatePlagHamincha(alos18Degrees(), tzeis18Degrees(), synchronous: true) }
 
     /// This method should be used *lechumra* only and returns the time of *plag hamincha* based on the opinion that the
     /// day starts at *alos* 16.1° and ends at sunset. 10.75 *shaos zmaniyos* are calculated based on this day and added
@@ -1180,67 +1185,6 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `Zenith.z5_95`
     public func tzeisGeonim5Point95Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z5_95) }
-
-    /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
-    /// [Mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement) based on an 18 minute Mil, or
-    /// 13.5 minutes. It is the sun's position at 3.65° below the western horizon. This is a very early *zman* and
-    /// should not be relied on without Rabbinical guidance.
-    ///
-    /// - Returns: the `Date` representing the time when the sun is 3.65° below sea level. If the calculation can't be
-    ///   computed such as northern and southern locations even south of the Arctic Circle and north of the
-    ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
-    ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `Zenith.z3_65`
-    public func tzeisGeonim3Point65Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z3_65) }
-
-    /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
-    /// [Mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement) based on an 18 minute Mil, or
-    /// 13.5 minutes. It is the sun's position at 3.676° below the western horizon based on the calculations of Stanley
-    /// Fishkind. This is a very early *zman* and should not be relied on without Rabbinical guidance.
-    ///
-    /// - Returns: the `Date` representing the time when the sun is 3.676° below sea level. If the calculation can't be
-    ///   computed such as northern and southern locations even south of the Arctic Circle and north of the
-    ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
-    ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `Zenith.z3_676`
-    public func tzeisGeonim3Point676Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z3_676) }
-
-    /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
-    /// *[mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement)* based on a 24-minute Mil, or
-    /// 18 minutes. It is the sun's position at 4.61° below the western horizon. This is a very early *zman* and should
-    /// not be relied on without Rabbinical guidance.
-    ///
-    /// - Returns: the `Date` representing the time when the sun is 4.61° below sea level. If the calculation can't be
-    ///   computed such as northern and southern locations even south of the Arctic Circle and north of the
-    ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
-    ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `Zenith.z4_61`
-    public func tzeisGeonim4Point61Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z4_61) }
-
-    /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
-    /// [Mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement), based on a 22.5 minute Mil, or
-    /// 16 7/8 minutes. It is the sun's position at 4.37° below the western horizon. This is a very early *zman* and
-    /// should not be relied on without Rabbinical guidance.
-    ///
-    /// - Returns: the `Date` representing the time when the sun is 4.37° below sea level. If the calculation can't be
-    ///   computed such as northern and southern locations even south of the Arctic Circle and north of the
-    ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
-    ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `Zenith.z4_37`
-    public func tzeisGeonim4Point37Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z4_37) }
-
-    /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
-    /// 24-minute *[Mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement)*, based on a *Mil*
-    /// being 24 minutes, and is calculated as 18 + 2 + 4 for a total of 24 minutes. It is the sun's position at 5.88°
-    /// below the western horizon. This is a very early *zman* and should not be relied on without Rabbinical guidance.
-    ///
-    /// - ToDo: Additional detailed documentation needed.
-    /// - Returns: the `Date` representing the time when the sun is 5.88° below sea level. If the calculation can't be
-    ///   computed such as northern and southern locations even south of the Arctic Circle and north of the
-    ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
-    ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `Zenith.z5_88`
-    public func tzeisGeonim5Point88Degrees() -> Date? { getSunsetOffsetByDegrees(offsetZenith: .z5_88) }
 
     /// This method returns the *tzais* (nightfall) based on the opinion of the *Geonim* calculated as 3/4 of a
     /// [Mil](https://en.wikipedia.org/wiki/Biblical_and_Talmudic_units_of_measurement) based on the sun's position at
@@ -1410,7 +1354,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   documentation.
     /// - SeeAlso: `alos72Zmanis()`, `tzeisAteretTorah()`, `shaahZmanisAteretTorah()`, `calculateMinchaGedolah()`,
     ///   `calculateMinchaKetana()`
-    public func minchaKetanaAteretTorah() -> Date? { calculateMinchaKetana(alos72Zmanis(), tzeisAteretTorah()) }
+    public func minchaKetanaAteretTorah() -> Date? {
+        nilIfAfterSunset(calculateMinchaKetana(alos72Zmanis(), tzeisAteretTorah()))
+    }
 
     /// This method returns the time of *plag hamincha* based on the calculation of *Chacham* Yosef Harari-Raful of
     /// Yeshivat Ateret Torah, that the day starts 1/10th of the day before sunrise and is usually calculated as ending
@@ -1422,7 +1368,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   there is at least one day a year where the sun does not rise, and one where it does not set, nil will
     ///   be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `alos72Zmanis()`, `tzeisAteretTorah()`, `shaahZmanisAteretTorah()`
-    public func plagHaminchaAteretTorah() -> Date? { calculatePlagHamincha(alos72Zmanis(), tzeisAteretTorah()) }
+    public func plagHaminchaAteretTorah() -> Date? {
+        nilIfAfterSunset(calculatePlagHamincha(alos72Zmanis(), tzeisAteretTorah()))
+    }
 
     /// Method to return *tzais* (dusk) calculated as 72 minutes zmaniyos, or 1/10th of the day after sea level sunset.
     /// This is the way that the [Minchas Cohen](https://en.wikipedia.org/wiki/Abraham_Cohen_Pimentel) in Ma'amar 2:4
@@ -1553,7 +1501,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `chatzos()`, `latestShema3HoursBeforeChatzos()`
-    public func latestTefila2HoursBeforeChatzos() -> Date? { AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: -120 * AstronomicalCalendar.minuteMillis) }
+    public func latestTefila2HoursBeforeChatzos() -> Date? {
+        nilIfBeforeSunrise(AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: -120 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns *mincha gedola* calculated as 30 minutes after *chatzos* and not 1/2 of a *shaah zmanis*
     /// after *chatzos* as calculated by `calculateMinchaGedolah()`. Some use this time to delay the start of *mincha*
@@ -1567,7 +1517,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateMinchaGedolah()`, `minchaGedolaGreaterThan30()`
-    public func minchaGedola30Minutes() -> Date? { AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: 30 * AstronomicalCalendar.minuteMillis) }
+    public func minchaGedola30Minutes() -> Date? {
+        nilIfAfterSunset(AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: 30 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns the time of *plag hamincha* based on the opinion that the day starts at *alos* 16.1° and
     /// ends at *tzais*. 10.75 *shaos zmaniyos* are calculated based on this day and added to *alos* to reach this time.
@@ -1659,7 +1611,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `beinHashmashosYereim3Point5Degrees()`
-    public func beinHashmashosYereim18Minutes() -> Date? { AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -18 * AstronomicalCalendar.minuteMillis) }
+    public func beinHashmashosYereim18Minutes() -> Date? {
+        nilIfBeforePlagHaminchaGra(AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -18 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns the beginning of *bain hashmashos* (twilight) according to the [Yereim (Rabbi Eliezer of
     /// Metz)](https://en.wikipedia.org/wiki/Eliezer_ben_Samuel) calculated as the sun's position 3.05° above the
@@ -1696,7 +1650,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   does not set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `beinHashmashosYereim2Point8Degrees()`
-    public func beinHashmashosYereim16Point875Minutes() -> Date? { AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -16.875 * AstronomicalCalendar.minuteMillis) }
+    public func beinHashmashosYereim16Point875Minutes() -> Date? {
+        nilIfBeforePlagHaminchaGra(AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -16.875 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns the beginning of *bain hashmashos* (twilight) according to the [Yereim (Rabbi Eliezer of
     /// Metz)](https://en.wikipedia.org/wiki/Eliezer_ben_Samuel) calculated as the sun's position 2.8° above the horizon
@@ -1723,7 +1679,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `beinHashmashosYereim2Point1Degrees()`
-    public func beinHashmashosYereim13Point5Minutes() -> Date? { AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -13.5 * AstronomicalCalendar.minuteMillis) }
+    public func beinHashmashosYereim13Point5Minutes() -> Date? {
+        nilIfBeforePlagHaminchaGra(AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunset, offset: -13.5 * AstronomicalCalendar.minuteMillis))
+    }
 
     /// This method returns the beginning of *bain hashmashos* according to the [Yereim (Rabbi Eliezer of
     /// Metz)](https://en.wikipedia.org/wiki/Eliezer_ben_Samuel) calculated as the sun's position 2.1° above the horizon
@@ -1822,7 +1780,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
 	///   rise, and one where it does not set, nil will be returned. See detailed explanation on top of the
 	///   `AstronomicalCalendar` documentation.
 	/// - SeeAlso: `shaahZmanisGra()`
-	public func latestBiurChametzGRA()  -> Date? { isErevPesach ? AstronomicalCalendar.getTimeOffset(time: elevationAdjustedSunrise, offset: shaahZmanisGra() != nil ? shaahZmanisGra()! * 5 : nil) : nil }
+	public func latestBiurChametzGRA()  -> Date? {
+        isErevPesach ? calculateBiurChametz(elevationAdjustedSunrise, elevationAdjustedSunset) : nil
+    }
 
     /// This method returns the latest time for burning *chametz* on *Erev Pesach* according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 72 minutes before
@@ -1836,7 +1796,8 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanisMga()`, `alos72()`
     public func latestBiurChametzMGA72Minutes()  -> Date? {
-		isErevPesach ? AstronomicalCalendar.getTimeOffset(time: alos72(), offset: shaahZmanisMga() != nil ? shaahZmanisMga()! * 5 : nil) : nil }
+        isErevPesach ? calculateBiurChametz(alos72(), tzeis72()) : nil
+    }
 
     /// This method returns the latest time for burning *chametz* on *Erev Pesach* according to the opinion of the
     /// [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombinern) based on *alos* being 16.1° before
@@ -1849,7 +1810,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, nil
     ///   will be returned. See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`, `alos16Point1Degrees()`
-    public func latestBiurChametzMGA16Point1Degrees()  -> Date? { isErevPesach ? AstronomicalCalendar.getTimeOffset(time: alos16Point1Degrees(), offset: shaahZmanis16Point1Degrees() != nil ? shaahZmanis16Point1Degrees()! * 5 : nil) : nil }
+    public func latestBiurChametzMGA16Point1Degrees()  -> Date? {
+        isErevPesach ? calculateBiurChametz(alos16Point1Degrees(), tzeis16Point1Degrees()) : nil
+    }
 
     /// A method that returns the [Baal Hatanya](https://en.wikipedia.org/wiki/Shneur_Zalman_of_Liadi)'s *netz amiti*
     /// (sunrise) without elevation adjustment. This forms the base for the Baal Hatanya's dawn-based calculations that
@@ -1937,7 +1900,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   rise, and one where it does not set, nil will be returned. See detailed explanation on top of the
     ///   `AstronomicalCalendar` documentation.
     /// - SeeAlso: `calculateLatestZmanShema()`, `shaahZmanisBaalHatanya()`
-    public func latestShemaBaalHatanya() -> Date? { calculateLatestZmanShema(sunriseBaalHatanya(), sunsetBaalHatanya()) }
+    public func latestShemaBaalHatanya() -> Date? { calculateLatestZmanShema(sunriseBaalHatanya(), sunsetBaalHatanya(), synchronous: true) }
 
     /// This method returns the latest *zman tfilah* (time to recite the morning prayers). This time is 4 hours into the
     /// day based on the opinion of the Baal Hatanya that the day is calculated from sunrise to sunset. This returns the
@@ -1948,7 +1911,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateLatestTefila()`, `shaahZmanisBaalHatanya()`
-    public func latestTefilaBaalHatanya() -> Date? { calculateLatestTefila(sunriseBaalHatanya(), sunsetBaalHatanya()) }
+    public func latestTefilaBaalHatanya() -> Date? { calculateLatestTefila(sunriseBaalHatanya(), sunsetBaalHatanya(), synchronous: true) }
 
 	/// This method returns the latest time one is allowed eating *chametz* on *Erev Pesach* according to the opinion of
 	/// the Baal Hatanya. This time is identical to the *Sof zman tfilah* Baal Hatanya. This time is 4 hours into the
@@ -1972,8 +1935,8 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
 	///   `AstronomicalCalendar` documentation.
 	/// - SeeAlso: `shaahZmanisBaalHatanya()`
 	public func latestBiurChametzBaalHatanya()  -> Date? {
-		isErevPesach ? AstronomicalCalendar.getTimeOffset(time: sunriseBaalHatanya(), offset: shaahZmanisBaalHatanya() != nil ?  shaahZmanisBaalHatanya()! * 5 : nil) : nil
-	}
+        isErevPesach ? calculateBiurChametz(sunriseBaalHatanya(), sunsetBaalHatanya()) : nil
+    }
 
     /// This method returns the time of *mincha gedola*. *Mincha gedola* is the earliest time one can pray *mincha*. The
     /// [Rambam](https://en.wikipedia.org/wiki/Maimonides) is of the opinion that it is better to delay *mincha* until
@@ -1989,7 +1952,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateMinchaGedolah()`, `shaahZmanisBaalHatanya()`, `minchaKetanaBaalHatanya()`
-    public func minchaGedolaBaalHatanya() -> Date? { calculateMinchaGedolah(sunriseBaalHatanya(), sunsetBaalHatanya()) }
+    public func minchaGedolaBaalHatanya() -> Date? { calculateMinchaGedolah(sunriseBaalHatanya(), sunsetBaalHatanya(), synchronous: true) }
 
     /// This is a convenience method that returns the later of `minchaGedolaBaalHatanya()` and
     /// `minchaGedola30Minutes()`. In the winter when 1/2 of a *shaah zmanis* is less than 30 minutes
@@ -2000,8 +1963,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   where the sun does not rise, and one where it does not set, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     public func minchaGedolaBaalHatanyaGreaterThan30() -> Date? {
-        guard let a = minchaGedola30Minutes(), let b = minchaGedolaBaalHatanya() else { return nil }
-        return a > b ? a : b
+        minchaGedolaGreaterThan30(minchaGedolaBaalHatanya())
     }
 
     /// This method returns the time of *mincha ketana*. This is the preferred earliest time to pray *mincha* in the
@@ -2015,7 +1977,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateMinchaKetana()`, `shaahZmanisBaalHatanya()`, `minchaGedolaBaalHatanya()`
-    public func minchaKetanaBaalHatanya() -> Date? { calculateMinchaKetana(sunriseBaalHatanya(), sunsetBaalHatanya()) }
+    public func minchaKetanaBaalHatanya() -> Date? { calculateMinchaKetana(sunriseBaalHatanya(), sunsetBaalHatanya(), synchronous: true) }
 
     /// This method returns the time of *plag hamincha*. This is calculated as 10.75 hours after sunrise. This
     /// calculation is based on the opinion of the Baal Hatanya that the day is calculated from sunrise to sunset. This
@@ -2026,7 +1988,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculatePlagHamincha()`
-    public func plagHaminchaBaalHatanya() -> Date? { calculatePlagHamincha(sunriseBaalHatanya(), sunsetBaalHatanya()) }
+    public func plagHaminchaBaalHatanya() -> Date? { calculatePlagHamincha(sunriseBaalHatanya(), sunsetBaalHatanya(), synchronous: true) }
 
     /// A method that returns *tzais* (nightfall) when the sun is 6° below the western geometric horizon (90°) after
     /// sunset. For information on the source of this calculation see `ZENITH_6_DEGREES`.
@@ -2104,7 +2066,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `sunrise`, `getFixedLocalChatzos()`, `getFixedLocalChatzosBasedZmanim()`
-    public func latestShemaGRASunriseToFixedLocalChatzos() -> Date? { getFixedLocalChatzosBasedZmanim(sunrise, getFixedLocalChatzos(), 3) }
+    public func latestShemaGRASunriseToFixedLocalChatzos() -> Date? {
+        getFixedLocalChatzosBasedZmanim(elevationAdjustedSunrise, getFixedLocalChatzos(), 3)
+    }
 
     /// This method returns [Rav Moshe Feinstein's](https://en.wikipedia.org/wiki/Moshe_Feinstein) opinion of the
     /// calculation of *sof zman tfila* (*zman tfilah* (the latest time to recite the morning prayers)) according to the
@@ -2117,7 +2081,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   sun may not reach low enough below the horizon for this calculation, nil will be returned. See
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `sunrise`, `getFixedLocalChatzos()`, `getFixedLocalChatzosBasedZmanim()`
-    public func latestTefilaGRASunriseToFixedLocalChatzos() -> Date? { getFixedLocalChatzosBasedZmanim(sunrise, getFixedLocalChatzos(), 4) }
+    public func latestTefilaGRASunriseToFixedLocalChatzos() -> Date? {
+        getFixedLocalChatzosBasedZmanim(elevationAdjustedSunrise, getFixedLocalChatzos(), 4)
+    }
 
     /// This method returns [Rav Moshe Feinstein's](https://en.wikipedia.org/wiki/Moshe_Feinstein) opinion of the
     /// calculation of *mincha gedola*, the earliest time one can pray *mincha*
@@ -2128,7 +2094,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateMinchaGedolah()`, `getFixedLocalChatzos()`, `minchaKetanaGRAFixedLocalChatzosToSunset()`
-    public func minchaGedolaGRAFixedLocalChatzos30Minutes() -> Date? { AstronomicalCalendar.getTimeOffset(time: getFixedLocalChatzos(), offset: AstronomicalCalendar.minuteMillis * 30) }
+    public func minchaGedolaGRAFixedLocalChatzos30Minutes() -> Date? {
+        nilIfAfterSunset(AstronomicalCalendar.getTimeOffset(time: getFixedLocalChatzos(), offset: AstronomicalCalendar.minuteMillis * 30))
+    }
 
     /// This method returns [Rav Moshe Feinstein's](https://en.wikipedia.org/wiki/Moshe_Feinstein) opinion of the
     /// calculation of *mincha ketana* (the preferred time to recite the *mincha prayers* according to the opinion of
@@ -2141,7 +2109,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateMinchaGedolah()`, `getFixedLocalChatzos()`, `minchaGedolaGRAFixedLocalChatzos30Minutes()`
-    public func minchaKetanaGRAFixedLocalChatzosToSunset() -> Date? { getHalfDayBasedZman(startOfHalfDay: getFixedLocalChatzos(), endOfHalfDay: sunset, hours: 3.5) }
+    public func minchaKetanaGRAFixedLocalChatzosToSunset() -> Date? {
+        getHalfDayBasedZman(startOfHalfDay: getFixedLocalChatzos(), endOfHalfDay: elevationAdjustedSunset, hours: 3.5)
+    }
 
     /// This method returns [Rav Moshe Feinstein's](https://en.wikipedia.org/wiki/Moshe_Feinstein) opinion of the
     /// calculation of *plag hamincha*. This method returns *plag hamincha* calculated according to the
@@ -2154,7 +2124,9 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   documentation.
     /// - SeeAlso: `calculatePlagHamincha()`, `getFixedLocalChatzos()`, `minchaKetanaGRAFixedLocalChatzosToSunset()`,
     ///   `minchaGedolaGRAFixedLocalChatzos30Minutes()`
-    public func plagHaminchaGRAFixedLocalChatzosToSunset() -> Date? { getHalfDayBasedZman(startOfHalfDay: getFixedLocalChatzos(), endOfHalfDay: sunset, hours: 4.75) }
+    public func plagHaminchaGRAFixedLocalChatzosToSunset() -> Date? {
+        getHalfDayBasedZman(startOfHalfDay: getFixedLocalChatzos(), endOfHalfDay: elevationAdjustedSunset, hours: 4.75)
+    }
 
     /// Method to return *tzais* (dusk) calculated as 50 minutes after sea level sunset. This method returns *tzais*
     /// (nightfall) based on the opinion of Rabbi Moshe Feinstein for the New York area. This time should not be used
@@ -2175,8 +2147,15 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   where the sun does not rise, and one where it does not set, nil will be returned. See detailed
     ///   explanation on top of the `AstronomicalCalendar` documentation.
     public func minchaGedolaGreaterThan30() -> Date? {
-        guard let a = minchaGedola30Minutes(), let b = calculateMinchaGedolah() else { return nil }
-        return a > b ? a : b
+        minchaGedolaGreaterThan30(calculateMinchaGedolah())
+    }
+
+    /// The later of `minchaGedola` and 30 minutes after *chatzos*. If 30 minutes after *chatzos* is after sunset (a
+    /// very short polar day), `minchaGedola` is returned.
+    public func minchaGedolaGreaterThan30(_ minchaGedola: Date?) -> Date? {
+        guard let minchaGedola else { return nil }
+        guard let minchaGedola30 = minchaGedola30Minutes() else { return minchaGedola }
+        return max(minchaGedola30, minchaGedola)
     }
 
     // Zmanim KosherJava has that KosherSwift was missing. Ahavat Shalom and samuch le'mincha ketana
@@ -2319,28 +2298,35 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
 
     /// The later of 30 minutes after chatzos and half a shaah zmanis (alos 16.1° to tzais 3.7°) after chatzos.
     public func minchaGedolaAhavatShalom() -> Date? {
-        guard let minchaGedola30 = minchaGedola30Minutes(), calculateMinchaGedolah() != nil,
-              let shaahZmanis = shaahZmanisAlos16Point1ToTzeisGeonim3Point7Degrees(),
-              let halfShaah = AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: shaahZmanis / 2) else { return nil }
-        return minchaGedola30 > halfShaah ? minchaGedola30 : halfShaah
+        guard let shaahZmanis = shaahZmanisAlos16Point1ToTzeisGeonim3Point7Degrees() else { return nil }
+        return minchaGedolaGreaterThan30(AstronomicalCalendar.getTimeOffset(time: chatzos(), offset: shaahZmanis / 2))
     }
 
     /// 2.5 shaos zmaniyos (alos 16.1° to tzais 3.8°) before tzais 3.8°.
     public func minchaKetanaAhavatShalom() -> Date? {
         guard let shaahZmanis = shaahZmanisAlos16Point1ToTzeisGeonim3Point8Degrees() else { return nil }
-        return AstronomicalCalendar.getTimeOffset(time: tzeisGeonim3Point8Degrees(), offset: -shaahZmanis * 2.5)
+        return nilIfAfterSunset(AstronomicalCalendar.getTimeOffset(time: tzeisGeonim3Point8Degrees(), offset: -shaahZmanis * 2.5))
     }
 
     /// 1.25 shaos zmaniyos (alos 16.1° to tzais 3.8°) before tzais 3.8°.
     public func plagAhavatShalom() -> Date? {
         guard let shaahZmanis = shaahZmanisAlos16Point1ToTzeisGeonim3Point8Degrees() else { return nil }
-        return AstronomicalCalendar.getTimeOffset(time: tzeisGeonim3Point8Degrees(), offset: -shaahZmanis * 1.25)
+        return nilIfAfterSunset(AstronomicalCalendar.getTimeOffset(time: tzeisGeonim3Point8Degrees(), offset: -shaahZmanis * 1.25))
     }
 
     /// Nine shaos zmaniyos into the day, half an hour before mincha ketana.
     public func samuchLeMinchaKetana(_ startOfDay: Date?, _ endOfDay: Date?) -> Date? {
         guard let startOfDay, let endOfDay else { return nil }
         return shaahZmanisBasedZman(startOfDay, endOfDay, 9)
+    }
+
+    /// ``samuchLeMinchaKetana(_:_:)``, measured from *chatzos* to `endOfDay` when `synchronous` is true and
+    /// ``ZmanimCalendar/useAstronomicalChatzosForOtherZmanim`` is set.
+    public func samuchLeMinchaKetana(_ startOfDay: Date?, _ endOfDay: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: chatzos(), endOfHalfDay: endOfDay, hours: 3)
+        }
+        return samuchLeMinchaKetana(startOfDay, endOfDay)
     }
 
     /// A method for calculating *samuch lemincha ketana*, / near *mincha ketana* time that is half an hour before
@@ -2356,7 +2342,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   where the sun may not reach low enough below the horizon for this calculation, nil will be returned.
     ///   See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanisGra()`, `samuchLeMinchaKetana16Point1Degrees()`
-    public func samuchLeMinchaKetanaGRA() -> Date? { samuchLeMinchaKetana(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func samuchLeMinchaKetanaGRA() -> Date? { samuchLeMinchaKetana(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
 
     /// A method for calculating *samuch lemincha ketana*, / near *mincha ketana* time that is half an hour before
     /// `minchaGedola16Point1Degrees()` or 9 * *shaos zmaniyos* (temporal hours) after the start of the day, calculated
@@ -2369,7 +2355,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   where the sun may not reach low enough below the horizon for this calculation, nil will be returned.
     ///   See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`
-    public func samuchLeMinchaKetana16Point1Degrees() -> Date? { samuchLeMinchaKetana(alos16Point1Degrees(), tzeis16Point1Degrees()) }
+    public func samuchLeMinchaKetana16Point1Degrees() -> Date? { samuchLeMinchaKetana(alos16Point1Degrees(), tzeis16Point1Degrees(), synchronous: true) }
 
     /// A method for calculating *samuch lemincha ketana*, / near *mincha ketana* time that is half an hour before
     /// `minchaKetana72Minutes()` or 9 * *shaos zmaniyos* (temporal hours) after the start of the day, calculated using
@@ -2383,7 +2369,7 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   where the sun may not reach low enough below the horizon for this calculation, nil will be returned.
     ///   See detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis16Point1Degrees()`
-    public func samuchLeMinchaKetana72Minutes() -> Date? { samuchLeMinchaKetana(alos72(), tzeis72()) }
+    public func samuchLeMinchaKetana72Minutes() -> Date? { samuchLeMinchaKetana(alos72(), tzeis72(), synchronous: true) }
 
     /// This method returns the latest time one is allowed eating *chametz* on *Erev Pesach* according to the opinion of
     /// the [Magen Avraham (MGA)](https://en.wikipedia.org/wiki/Avraham_Gombiner) based on *alos* being 72 zmaniyos
@@ -2412,10 +2398,67 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///   detailed explanation on top of the `AstronomicalCalendar` documentation.
     /// - SeeAlso: `shaahZmanis72MinutesZmanis()`, `alos72Zmanis()`
     public func latestBiurChametzMGA72MinutesZmanis() -> Date? {
-        guard isErevPesach, let alos = alos72Zmanis(), let tzeis = tzeis72Zmanis() else { return nil }
-        return shaahZmanisBasedZman(alos, tzeis, 5)
+        isErevPesach ? calculateBiurChametz(alos72Zmanis(), tzeis72Zmanis()) : nil
     }
     
+    // Polar zmanim
+
+    /// The Ben Ish Chai's polar sunrise: when the sun is due east, on days without a sunrise. Nil otherwise.
+    public func polarSunriseBenIshChai() -> Date? {
+        elevationAdjustedSunrise == nil ? getTimeAtAzimuth90Or270(90) : nil
+    }
+
+    /// The Ben Ish Chai's polar sunset: when the sun is due west, on days without a sunset. Nil otherwise.
+    public func polarSunsetBenIshChai() -> Date? {
+        elevationAdjustedSunset == nil ? getTimeAtAzimuth90Or270(270) : nil
+    }
+
+    /// *Plag hamincha* of the day between ``polarSunriseBenIshChai()`` and ``polarSunsetBenIshChai()``.
+    public func polarPlagHaminchaBenIshChai() -> Date? {
+        calculatePlagHamincha(polarSunriseBenIshChai(), polarSunsetBenIshChai(), synchronous: true)
+    }
+
+    /// The start of the day according to the *Teshuvos Vehanhagos* when there is neither sunrise nor sunset: *chatzos*
+    /// hayom in the polar winter (with no *alos* 16.1°) and *chatzos* halayla in the polar summer. Nil otherwise.
+    public func polarStartOfDayTeshuvosVehanhagos() -> Date? {
+        guard elevationAdjustedSunrise == nil, elevationAdjustedSunset == nil,
+              let chatzosHayom = chatzos(), let chatzosHalayla = chatzosHalayla() else { return nil }
+        let calculator = astronomicalCalculator
+        let noonElevation = calculator.getSolarElevation(instant: chatzosHayom, geoLocation: location)
+        let midnightElevation = calculator.getSolarElevation(instant: chatzosHalayla, geoLocation: location)
+        let horizon = calculator as? HorizonAdjustingCalculator
+        let solarRadius: Double = horizon?.solarRadius ?? 16.0 / 60.0
+        let refraction: Double = horizon?.refraction ?? 34.0 / 60.0
+        let sunriseElevation: Double = -(solarRadius + refraction)
+        if noonElevation < sunriseElevation && midnightElevation < sunriseElevation && alos16Point1Degrees() == nil {
+            return chatzosHayom // the sun is at its closest to the horizon
+        } else if noonElevation > sunriseElevation && midnightElevation > sunriseElevation {
+            return chatzosHalayla
+        }
+        return nil
+    }
+
+    /// *Plag hamincha* of the 24 hours ending at ``polarStartOfDayTeshuvosVehanhagos()``.
+    public func polarPlagHaminchaTeshuvosVehanhagos() -> Date? {
+        guard let start = polarStartOfDayTeshuvosVehanhagos() else { return nil }
+        return calculatePlagHamincha(start.addingTimeInterval(-86400), start, synchronous: true)
+    }
+
+    private func nilIfBeforeSunrise(_ zman: Date?) -> Date? {
+        if let zman, let sunrise = elevationAdjustedSunrise, zman < sunrise { return nil }
+        return zman
+    }
+
+    private func nilIfAfterSunset(_ zman: Date?) -> Date? {
+        if let zman, let sunset = elevationAdjustedSunset, zman > sunset { return nil }
+        return zman
+    }
+
+    private func nilIfBeforePlagHaminchaGra(_ zman: Date?) -> Date? {
+        if let zman, let plag = calculatePlagHamincha(), zman < plag { return nil }
+        return zman
+    }
+
     // Helpers
     /// A utility method to return *alos* (dawn) or *tzais* (dusk) based on a fractional day offset.
     ///
@@ -2480,27 +2523,11 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
     ///
     /// - Returns: the Date representing the local *chatzos*
     public func getFixedLocalChatzos()  -> Date? {
-        getLocalMeanTime(hours: 12.0)
-    }
-    
-    /// From the GRA in Kol Eliyahu on Berachos #173 that states that *zman krias shema* is calculated as half the time
-    /// from sea level sunrise to fixed local chatzos. The GRA himself seems to contradict this when he stated that
-    /// *zman krias shema* is 1/4 of the day from sunrise to sunset. See *Sarah Lamoed* #25 in Yisroel Vehazmanim Vol.
-    /// III page 1016.
-    ///
-    /// - Important: Deprecated in KosherJava. As per a conversation Rabbi Yisroel Twerski had with Rabbi Harfenes, this
-    ///   *zman* published in the Yisrael Vehazmanim was based on a
-    ///   misunderstanding and should not be used. This deprecated method will be
-    ///   removed (likely in v3.0) pending confirmation from Rabbi Harfenes.
-    /// - Returns: the `Date` of the latest *zman krias shema* based on this calculation. If the calculation can't be
-    ///   computed such as in the Arctic Circle where there is at least one day a year where the sun does not
-    ///   rise, and one where it does not set, nil will be returned. See detailed explanation on top of the
-    ///   `AstronomicalCalendar` documentation.
-    /// - SeeAlso: `getFixedLocalChatzos()`
-    public func latestShemaKolEliyahu() -> Date? {
-        guard let chatzos = getFixedLocalChatzos(), let seaLevelSunrise = seaLevelSunrise else { return nil }
-        let diff = (chatzos - seaLevelSunrise).inMilliseconds / 2
-        return AstronomicalCalendar.getTimeOffset(time: chatzos, offset: -diff)
+        guard let chatzos = getLocalMeanTime(hours: 12.0) else { return nil }
+        // on a very short polar day fixed local chatzos can fall outside the day
+        if let sunrise = elevationAdjustedSunrise, chatzos < sunrise { return nil }
+        if let sunset = elevationAdjustedSunset, chatzos > sunset { return nil }
+        return chatzos
     }
     
     public func getShabbosStartTime() -> Date? {
@@ -2574,13 +2601,6 @@ public class ComplexZmanimCalendar: ZmanimCalendar {
             let ret = alosHashachar()
             return ret == nil ? nil : ret!.withAdded(minutes: 6)
         }
-    }
-    
-    /// Halfway between today's and tomorrow's chatzos, as in KosherJava getSolarMidnight().
-    public func getSolarMidnight() -> Date? {
-        let tempCal = copy(withDate: date(addingDays: 1))
-        guard let chatzos = chatzos(), let nextChatzos = tempCal.chatzos() else { return nil }
-        return chatzos.addingTimeInterval(nextChatzos.timeIntervalSince(chatzos) / 2)
     }
     
     /// Used by Molad based *zmanim* to determine if *zmanim* occur during the current day.

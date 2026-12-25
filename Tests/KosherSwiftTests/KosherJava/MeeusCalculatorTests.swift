@@ -2,7 +2,7 @@
 //  MeeusCalculatorTests.swift
 //  KosherSwiftTests
 //
-//  Port of KosherJava master's util/MeeusCalculatorTest.java, asserted to the same 1e-8 hours.
+//  Port of KosherJava 3.1.0's util/MeeusCalculatorTest.java, asserted to the same 1e-8 hours.
 //  getTimeAtAzimuthRejectsUnsupportedAzimuth isn't ported: Swift traps on the precondition instead of throwing.
 //
 
@@ -197,5 +197,23 @@ final class MeeusCalculatorTests: XCTestCase {
 
     func testGetCalculatorName() {
         XCTAssertEqual(calculator().calculatorName, "Jean Meeus Higher-Accuracy (VSOP87) Algorithm")
+    }
+
+    /// Days when the sun only just reaches the zenith, around midnight. With the declination at noon the zenith looks out
+    /// of reach, but with the declination at solar midnight it is reached.
+    func testGetUTCSunRiseSetWhenOnlyJustReached() {
+        let london = GeoLocation(lat: 51.5074, lng: -0.1278, timezone: TestLocations.utc, elevation: 0, name: "London")
+        let arctic = GeoLocation(lat: 75.51550698948259, lng: -0.9961193842273985, timezone: TestLocations.utc, elevation: 1516.0617032522935, name: "Arctic")
+        let cases: [(String, GeoLocation, String, Double, Bool, Double)] = [
+            ("London 16.1° alos, sun just reaches it", london, "2024-06-03", 106.1, true, 0.17268715),
+            ("London 18° tzais, sun just reaches it", london, "2024-07-20", 108.0, false, 23.85897993),
+            ("75.5°N sunrise just after midnight", arctic, "2093-04-22", zenith, true, 0.22098753),
+        ]
+        for (label, location, day, angle, isSunrise, expected) in cases {
+            let actual = isSunrise
+                ? calculator().getUtcSunrise(date: date(day), location: location, zenith: angle, adjustForElevation: angle == zenith)
+                : calculator().getUtcSunset(date: date(day), location: location, zenith: angle, adjustForElevation: angle == zenith)
+            assertUtcHour(label, expected, actual)
+        }
     }
 }

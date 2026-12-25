@@ -70,7 +70,7 @@ public class AstronomicalCalendar {
     /// - Returns: the `Date` representing the exact sunrise time. If the calculation can't be computed such as in the
     ///   Arctic Circle where there is at least one day a year where the sun does not rise, and one where it
     ///   does not set, nil will be returned. See detailed explanation on top of the page.
-    /// - SeeAlso: `adjustZenith()`, `seaLevelSunrise`, `getUtcSunrise()`
+    /// - SeeAlso: `seaLevelSunrise`, `getUtcSunrise()`
     public var sunrise: Date? {
         let ret = getUtcSunrise(zenith: Zenith.geometric.rawValue)
         
@@ -133,7 +133,7 @@ public class AstronomicalCalendar {
     /// - Returns: the `Date` representing the exact sunset time. If the calculation can't be computed such as in the
     ///   Arctic Circle where there is at least one day a year where the sun does not rise, and one where it
     ///   does not set, nil will be returned. See detailed explanation on top of the page.
-    /// - SeeAlso: `adjustZenith()`, `seaLevelSunset`, `getUtcSunset()`
+    /// - SeeAlso: `seaLevelSunset`, `getUtcSunset()`
     public var sunset: Date? {
         let ret = getUtcSunset(zenith: Zenith.geometric.rawValue)
 		return getDateFromTime(time: ret, solarEvent: .sunset)
@@ -339,6 +339,20 @@ public class AstronomicalCalendar {
         
         return AstronomicalCalendar.getTimeOffset(time: start, offset: temporalHour * 6)
     }
+
+    /// Solar midnight following the date's noon: the sun's lower transit.
+    public func getSolarMidnight() -> Date? {
+        guard let adjustedDate else { return nil }
+        let midnight = astronomicalCalculator.getUTCMidnight(date: adjustedDate, geoLocation: location)
+        return getDateFromTime(time: midnight, solarEvent: .midnight)
+    }
+
+    /// When the sun is due east (90) or due west (270), or nil if it never is that day.
+    public func getTimeAtAzimuth90Or270(_ azimuth: Double) -> Date? {
+        guard let adjustedDate else { return nil }
+        let time = astronomicalCalculator.getTimeAtAzimuth(date: adjustedDate, geoLocation: location, azimuth: azimuth)
+        return getDateFromTime(time: time, solarEvent: azimuth == 90 ? .sunrise : .sunset)
+    }
     
 	/// A method that returns a Date from the time passed in as a parameter.
 	/// 
@@ -375,17 +389,23 @@ public class AstronomicalCalendar {
         calculatedTime -= Double(seconds)
 
 		
-		// Check if a date transition has occurred, or is about to occur - this indicates the date of the event is
-		// actually not the target date, but the day prior or after
-		let localTimeHours = Int(location.lng / 15)
+		// The calculator gives only the UTC time of day. Move the date by a day when the event, in local mean time,
+		// falls outside the window that belongs to this date
+		let localTimeHours = location.lng / 15 + time
 		var daysToAdd = 0
-		if solarEvent == .sunrise && localTimeHours + hours > 18 {
+		if solarEvent == .sunrise && localTimeHours > 18 {
 			daysToAdd = -1
-		} else if solarEvent == .sunset && localTimeHours + hours < 6 {
+		} else if solarEvent == .sunrise && localTimeHours <= -6 {
 			daysToAdd = 1
-		} else if solarEvent == .midnight && localTimeHours + hours < 12 {
+		} else if solarEvent == .sunset && localTimeHours < 6 {
 			daysToAdd = 1
-		} else if solarEvent == .noon && localTimeHours + hours > 24 {
+		} else if solarEvent == .sunset && localTimeHours >= 30 {
+			daysToAdd = -1
+		} else if solarEvent == .midnight && localTimeHours < 12 {
+			daysToAdd = 1
+		} else if solarEvent == .noon && localTimeHours < 0 {
+			daysToAdd = 1
+		} else if solarEvent == .noon && localTimeHours > 24 {
 			daysToAdd = -1
 		}
 		components.day! += daysToAdd
@@ -447,7 +467,14 @@ public class AstronomicalCalendar {
     /// - Returns: the `Instant` representing the local mean time (LMT) for the time passed in. In Lakewood, NJ, passing
     ///   noon will return 11:56:50 AM.
     public func getLocalMeanTime(hours: Double) -> Date? {
-		AstronomicalCalendar.getTimeOffset(time: getDateFromTime(time: hours - location.rawOffsetMillis / AstronomicalCalendar.hourMillis, solarEvent: .sunrise), offset: -location.localMeanTimeOffset)
+        guard let adjustedDate else { return nil }
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = location.timezone
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let day = local.dateComponents([.year, .month, .day], from: adjustedDate)
+        guard let midnight = utc.date(from: day) else { return nil }
+        return midnight.addingTimeInterval(hours * 3600 - location.lng * 4 * 60)
     }
 }
 

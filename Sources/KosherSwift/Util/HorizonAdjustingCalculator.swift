@@ -5,23 +5,96 @@
 
 import Foundation
 
-/// Shared base for the calculators ported from KosherJava master (SunTimesCalculator, SPACalculator and
-/// MeeusCalculator). It carries KosherJava master's `AstronomicalCalculator` horizon settings, which differ from the
-/// KosherJava 2.5.0 constants NOAACalculator uses: the sun's apparent radius varies with the date (instead of a
-/// fixed 16′) and the earth radius is the IUGG mean radius, 6371.0088 km (instead of 6356.9 km).
+/// Shared base for the calculators (NOAACalculator, SunTimesCalculator, SPACalculator and MeeusCalculator), as in
+/// KosherJava 3.1.0's `AstronomicalCalculator`. It carries the horizon settings (the sun's apparent radius, which
+/// varies with the date, refraction and the earth radius, 6371.0088 km) and a small cache of recent results.
 open class HorizonAdjustingCalculator {
     /// Atmospheric refraction at the horizon in degrees. KosherJava default: 34′.
-    public var refraction = 34 / 60.0
+    public var refraction = 34 / 60.0 {
+        didSet { clearResultCache() }
+    }
     /// Fixed solar radius in degrees, used when useApparentSolarRadius is false. Setting it turns useApparentSolarRadius off, as in KosherJava.
     public var solarRadius = 16 / 60.0 {
         didSet { useApparentSolarRadius = false }
     }
     /// Whether sunrise and sunset use the sun's apparent radius for the date instead of solarRadius. KosherJava default: true.
-    public var useApparentSolarRadius = true
+    public var useApparentSolarRadius = true {
+        didSet { clearResultCache() }
+    }
     /// Earth radius in km, used for the elevation adjustment. KosherJava default: 6371.0088.
-    public var earthRadius = 6371.0088
+    public var earthRadius = 6371.0088 {
+        didSet { clearResultCache() }
+    }
+    
+    /// Whether sunrise, sunset, noon and midnight results are kept and reused. Results are the same either way.
+    public var useResultCache = true {
+        didSet { clearResultCache() }
+    }
+    
+    private static let resultCacheDates = 3
+    private let cacheLock = NSLock()
+    private var resultCaches: [(julianDay: Double, values: [ResultKey: Double])] = []
     
     public required init() { }
+    
+    struct ResultKey: Hashable {
+        let latitude: Double
+        let longitude: Double
+        let elevation: Double
+        let horizonElevationAtSunrise: Double
+        let horizonElevationAtSunset: Double
+        let zenith: Double
+        let adjustForElevation: Bool
+        let event: SolarEvent
+        
+        init(_ location: GeoLocation, _ event: SolarEvent, zenith: Double = 0, adjustForElevation: Bool = false) {
+            latitude = location.lat
+            longitude = location.lng
+            elevation = location.elevation ?? 0
+            horizonElevationAtSunrise = location.horizonElevationAtSunrise
+            horizonElevationAtSunset = location.horizonElevationAtSunset
+            self.zenith = zenith
+            self.adjustForElevation = adjustForElevation
+            self.event = event
+        }
+    }
+    
+    /// Returns the cached result for this date and key, or computes and keeps it. The last few dates are kept.
+    func cached(_ julianDay: Double, _ key: ResultKey, _ compute: () -> Double) -> Double {
+        guard useResultCache else { return compute() }
+        cacheLock.lock()
+        let hit = resultCaches.first { $0.julianDay == julianDay }?.values[key]
+        cacheLock.unlock()
+        if let hit { return hit }
+        let value = compute()
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if let index = resultCaches.firstIndex(where: { $0.julianDay == julianDay }) {
+            resultCaches[index].values[key] = value
+        } else {
+            resultCaches.insert((julianDay, [key: value]), at: 0)
+            if resultCaches.count > Self.resultCacheDates {
+                resultCaches.removeLast()
+            }
+        }
+        return value
+    }
+    
+    func clearResultCache() {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        resultCaches.removeAll()
+    }
+    
+    static func julianDay(_ date: Date, _ location: GeoLocation) -> Double {
+        let local = localDate(date, location)
+        return julianDay(year: local.year, month: local.month, day: local.day)
+    }
+    
+    func elevation(for event: SolarEvent, at location: GeoLocation, adjust: Bool) -> Double {
+        guard adjust else { return 0 }
+        return event == .sunrise ? location.sunriseElevation : location.sunsetElevation
+    }
     
     static let geometricZenith = 90.0
     
@@ -29,14 +102,14 @@ open class HorizonAdjustingCalculator {
         acosDegrees(earthRadius / (earthRadius + (elevation / 1000))) 
     }
     
-    /// KosherJava master `adjustZenith(zenith, elevation, localDate)`: only exactly 90° (sunrise/sunset) is adjusted.
+    /// KosherJava `adjustZenith(zenith, elevation, localDate)`: only exactly 90° (sunrise/sunset) is adjusted.
     func adjustZenith(_ zenith: Double, elevation: Double, year: Int, month: Int, day: Int) -> Double {
         guard zenith == Self.geometricZenith else { return zenith }
         let radius = useApparentSolarRadius ? Self.apparentSolarRadius(month: month, day: day) : solarRadius
         return zenith + radius + refraction + getElevationAdjustment(elevation)
     }
     
-    /// KosherJava master `getApparentSolarRadius(LocalDate)`: the table is indexed by day of year in the non-leap year 2050,
+    /// KosherJava `getApparentSolarRadius(LocalDate)`: the table is indexed by day of year in the non-leap year 2050,
     /// so 29 February uses 28 February's value.
     public static func apparentSolarRadius(month: Int, day: Int) -> Double {
         let daysBeforeMonth = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]

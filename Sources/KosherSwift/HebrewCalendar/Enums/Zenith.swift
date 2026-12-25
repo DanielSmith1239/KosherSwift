@@ -146,49 +146,11 @@ public enum Zenith: Double {
     /// - SeeAlso: `alos26Degrees()`, `tzeis26Degrees()`, `alos120()`, `tzeis120()`
     case z26Deg = 116.0
 
-    /// The zenith of 4.37° below geometric zenith (90°). This calculation is used for calculating *tzais* (nightfall)
-    /// according to some opinions. This calculation is based on the position of the sun 16 7/8 minutes after sunset
-    /// (3/4 of a 22.5-minute *Mil*) in Jerusalem [around the equinox /
-    /// equilux](https://kosherjava.com/2022/01/12/equinox-vs-equilux-zmanim-calculations/), which calculates to 4.37°
-    /// below geometric zenith.
-    ///
-    /// - SeeAlso: `tzeisGeonim4Point37Degrees()`
-    case z4_37 = 94.37
-
-    /// The zenith of 4.61° below geometric zenith (90°). This calculation is used for calculating *tzais* (nightfall)
-    /// according to some opinions. This calculation is based on the position of the sun 18 minutes after sunset (3/4 of
-    /// a 24-minute *Mil*) in Jerusalem [around the equinox /
-    /// equilux](https://kosherjava.com/2022/01/12/equinox-vs-equilux-zmanim-calculations/), which calculates to 4.61°
-    /// below geometric zenith.
-    ///
-    /// - ToDo: add documentation links
-    /// - SeeAlso: `tzeisGeonim4Point61Degrees()`
-    case z4_61 = 94.61
-
     /// The zenith of 4.8° below geometric zenith (90°).
     ///
     /// - ToDo: Add more documentation.
     /// - SeeAlso: `tzeisGeonim4Point8Degrees()`
     case z4_8 = 94.8
-
-    /// The zenith of 3.65° below geometric zenith (90°). This calculation is used for calculating *tzais* (nightfall)
-    /// according to some opinions. This calculation is based on the position of the sun 13.5 minutes after sunset (3/4
-    /// of an 18-minute *Mil*) in Jerusalem [around the equinox /
-    /// equilux](https://kosherjava.com/2022/01/12/equinox-vs-equilux-zmanim-calculations/) which calculates to 3.65°
-    /// below geometric zenith.
-    ///
-    /// - SeeAlso: `tzeisGeonim3Point65Degrees()`
-    case z3_65 = 93.65
-
-    /// The zenith of 3.676° below geometric zenith (90°).
-    ///
-    /// - ToDo: Add more documentation.
-    case z3_676 = 93.676
-
-    /// The zenith of 5.88° below geometric zenith (90°).
-    ///
-    /// - ToDo: Add more documentation.
-    case z5_88 = 95.88
 
     /// The zenith of 1.583° below geometric zenith (90°). This calculation is used for calculating *netz amiti*
     /// (sunrise) and *shkiah amiti* (sunset) based on the opinion of the [Baal

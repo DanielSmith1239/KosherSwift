@@ -10,10 +10,18 @@ import Foundation
 /// This class calculates the Daf Yomi Bavli page (daf) for a given date. To calculate Daf Yomi Yerushalmi use the
 /// `YerushalmiYomiCalculator`. The library may cover Mishna Yomi etc. at some point in the future.
 public class DafYomiCalculator {
+    /// The Julian day of `date`'s calendar day in the device's time zone.
+    private static func julianDay(_ date: Date) -> Double {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let day = calendar.dateComponents([.year, .month, .day], from: date)
+        return HorizonAdjustingCalculator.julianDay(year: day.year!, month: day.month!, day: day.day!)
+    }
+
     private static let dafYomiStart = Calendar.current.date(from: DateComponents(year: 1923, month: 9, day: 11))!
-	private static let dafYomiJulianStart = NOAACalculator.getJulianDay(dateTime: dafYomiStart, timeZone: .current)
+	private static let dafYomiJulianStart = julianDay(dafYomiStart)
     private static let shekalimChangeDay = Calendar.current.date(from: DateComponents(year: 1975, month: 6, day: 24))!
-	private static let shekalimJulianChangeDay = NOAACalculator.getJulianDay(dateTime: shekalimChangeDay, timeZone: .current)
+	private static let shekalimJulianChangeDay = julianDay(shekalimChangeDay)
     
     private static let dafYomiYerushalmiStart = Calendar.current.date(from: DateComponents(year: 1980, month: 2, day: 2))!
     private static let dayMillis = 1000 * 60 * 60 * 24
@@ -50,7 +58,7 @@ public class DafYomiCalculator {
         
         let calendar = cal.gregDate
         
-		let julianDay = Int(NOAACalculator.getJulianDay(dateTime: calendar, timeZone: .current))
+		let julianDay = Int(julianDay(calendar))
         var cycleNo = 0
         var dafNo = 0
         if (calendar.compare(dafYomiStart) == .orderedAscending) {
@@ -111,23 +119,23 @@ public class DafYomiCalculator {
             return nil
         }
         
-        var nextCycle = Date(year: 1980, month: 2, day: 2)
-        var prevCycle = Date(year: 1900, month: 1, day: 1)
+        let calendar = Calendar.current
+        let requested = calendar.startOfDay(for: cal.gregDate)
+        var prevCycle = calendar.startOfDay(for: dafYomiYerushalmiStart)
+        var nextCycle = getNextCycleStart(prevCycle)
 
-        // Go cycle by cycle, until we get the next cycle
-        while nextCycle < cal.gregDate {
+        // Go cycle by cycle until the requested date is before the next one
+        while requested >= nextCycle {
             prevCycle = nextCycle
-            
-            nextCycle = nextCycle.withAdded(days: wholeShasDafsYerushalmi)!
-            nextCycle = nextCycle.withAdded(days: getNumSpecialDays(start: prevCycle, end: nextCycle))!
+            nextCycle = getNextCycleStart(prevCycle)
         }
-        
+
         // Get the number of days from cycle start until request.
         // Count calendar days, not 86400-second blocks, so a DST change in between doesn't lose a day
-        let dafNo = Calendar.current.dateComponents([.day], from: prevCycle, to: cal.gregDate).day!
+        let dafNo = calendar.dateComponents([.day], from: prevCycle, to: requested).day!
                 
         // Get the number of special day to subtract
-        let specialDays = getNumSpecialDays(start: prevCycle, end: cal.gregDate)
+        let specialDays = getNumSpecialDays(start: prevCycle, end: requested)
         var total = dafNo - specialDays
         
         // Finally find the daf.
@@ -142,6 +150,21 @@ public class DafYomiCalculator {
         return nil
     }
     
+    /// The first day of the cycle after the one that starts on `cycleStart`. The cycle's end is inclusive, so a skipped
+    /// day among the days it was extended by extends it again.
+    private static func getNextCycleStart(_ cycleStart: Date) -> Date {
+        let calendar = Calendar.current
+        func adding(_ days: Int, to date: Date) -> Date { calendar.date(byAdding: .day, value: days, to: date)! }
+        var endDate = adding(wholeShasDafsYerushalmi - 1, to: cycleStart)
+        var specialDays = getNumSpecialDays(start: cycleStart, end: endDate)
+        while specialDays > 0 {
+            let newStart = adding(1, to: endDate)
+            endDate = adding(specialDays, to: endDate)
+            specialDays = getNumSpecialDays(start: newStart, end: endDate)
+        }
+        return adding(1, to: endDate)
+    }
+
     private static func getNumSpecialDays(start: Date, end: Date) -> Int{
         let endYear = JewishDate(date: end).year
         
@@ -149,7 +172,7 @@ public class DafYomiCalculator {
         var ret = 0
         while curYear <= endYear {
             // Yom Kippur
-            if isAfter(start, onOrBefore: end, JewishDate(withJewishYear: curYear, andMonth: .tishrei, andDay: 10).gregDate) {
+            if isBetween(start, JewishDate(withJewishYear: curYear, andMonth: .tishrei, andDay: 10).gregDate, end) {
                 ret += 1
             }
             
@@ -158,7 +181,7 @@ public class DafYomiCalculator {
             if tishaBeav.dow == .saturday {
                 tishaBeav = JewishDate(withJewishYear: curYear, andMonth: .av, andDay: 10)
             }
-            if isAfter(start, onOrBefore: end, tishaBeav.gregDate) {
+            if isBetween(start, tishaBeav.gregDate, end) {
                 ret += 1
             }
             
@@ -168,7 +191,11 @@ public class DafYomiCalculator {
         return ret
     }
     
-    private static func isAfter(_ start: Date, onOrBefore end: Date, _ date: Date) -> Bool {
-        start < date && date <= end
+    /// Whether `date` is on or after `start` and on or before `end`, by calendar day. A cycle can start on, or be
+    /// extended to start on, Yom Kippur or Tisha B'Av, so the start day is counted.
+    private static func isBetween(_ start: Date, _ date: Date, _ end: Date) -> Bool {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: date)
+        return calendar.startOfDay(for: start) <= day && day <= calendar.startOfDay(for: end)
     }
 }

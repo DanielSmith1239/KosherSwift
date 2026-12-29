@@ -164,7 +164,7 @@ final class KosherSwiftTests: XCTestCase {
         
         januaryFirst.hour = 7
         januaryFirst.minute = 18
-        januaryFirst.second = 57
+        januaryFirst.second = 55
         
         var testComp = gregorianCalendar.date(from: januaryFirst)!
         checkDateEquals(sunrise, testComp)
@@ -179,8 +179,8 @@ final class KosherSwiftTests: XCTestCase {
         sunrise = calendar.sunrise
         
         mayFirst.hour = 5
-        mayFirst.minute = 56
-        mayFirst.second = 59
+        mayFirst.minute = 57
+        mayFirst.second = 0
         
         testComp = gregorianCalendar.date(from: mayFirst)!
         checkDateEquals(sunrise, testComp)
@@ -196,7 +196,7 @@ final class KosherSwiftTests: XCTestCase {
         
         augustFirst.hour = 5
         augustFirst.minute = 54
-        augustFirst.second = 51
+        augustFirst.second = 52
         
         testComp = gregorianCalendar.date(from: augustFirst)!
         checkDateEquals(sunrise, testComp)
@@ -211,7 +211,7 @@ final class KosherSwiftTests: XCTestCase {
         
         decFirst.hour = 6
         decFirst.minute = 59
-        decFirst.second = 29
+        decFirst.second = 28
         
         checkDateEquals(sunrise, gregorianCalendar.date(from: decFirst))
     }
@@ -238,7 +238,7 @@ final class KosherSwiftTests: XCTestCase {
         
         januaryFirst.hour = 16
         januaryFirst.minute = 41
-        januaryFirst.second = 56
+        januaryFirst.second = 58
         
         checkDateEquals(sunset, gregorianCalendar.date(from: januaryFirst))
         checkDateEquals(zmanCal.sunset, gregorianCalendar.date(from: januaryFirst))
@@ -255,7 +255,7 @@ final class KosherSwiftTests: XCTestCase {
         
         mayFirst.hour = 19
         mayFirst.minute = 51
-        mayFirst.second = 33
+        mayFirst.second = 32
         
         checkDateEquals(sunset, gregorianCalendar.date(from: mayFirst))
         
@@ -270,7 +270,7 @@ final class KosherSwiftTests: XCTestCase {
         
         augustFirst.hour = 20
         augustFirst.minute = 10
-        augustFirst.second = 57
+        augustFirst.second = 55
         
         checkDateEquals(sunset, gregorianCalendar.date(from: augustFirst))
         
@@ -284,7 +284,7 @@ final class KosherSwiftTests: XCTestCase {
         
         decFirst.hour = 16
         decFirst.minute = 31
-        decFirst.second = 56
+        decFirst.second = 58
         
         checkDateEquals(sunset, gregorianCalendar.date(from: decFirst))
     }
@@ -308,8 +308,8 @@ final class KosherSwiftTests: XCTestCase {
         format.timeStyle = .full
         
         januaryFirst.hour = 6
-        januaryFirst.minute = 04
-        januaryFirst.second = 42
+        januaryFirst.minute = 4
+        januaryFirst.second = 40
         
         checkDateEquals(alot, gregorianCalendar.date(from: januaryFirst))
         
@@ -322,8 +322,8 @@ final class KosherSwiftTests: XCTestCase {
         alot = lakewoodCalculator.alos72()
         
         mayFirst.hour = 4
-        mayFirst.minute = 44
-        mayFirst.second = 59
+        mayFirst.minute = 45
+        mayFirst.second = 0
         
         checkDateEquals(alot, gregorianCalendar.date(from: mayFirst))
         
@@ -337,7 +337,7 @@ final class KosherSwiftTests: XCTestCase {
         
         augustFirst.hour = 4
         augustFirst.minute = 43
-        augustFirst.second = 33
+        augustFirst.second = 35
         
         checkDateEquals(alot, gregorianCalendar.date(from: augustFirst))
         
@@ -351,7 +351,7 @@ final class KosherSwiftTests: XCTestCase {
         
         decFirst.hour = 5
         decFirst.minute = 48
-        decFirst.second = 14
+        decFirst.second = 13
         
         checkDateEquals(alot, gregorianCalendar.date(from: decFirst))
     }

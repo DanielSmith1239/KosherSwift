@@ -14,12 +14,12 @@ public final class MeeusCalculator: HorizonAdjustingCalculator, AstronomicalCalc
     public var calculatorName: String { "Jean Meeus Higher-Accuracy (VSOP87) Algorithm" }
 
     /// Whether to convert UT to Terrestrial Time with Delta T before computing the sun's position. KosherJava default: true.
-    public var applyDeltaT = true
+    public var applyDeltaT = true {
+        didSet { clearResultCache() }
+    }
 
     private static let julianDayJan12000 = 2451545.0
     private static let julianDaysPerCentury = 36525.0
-
-    private enum SolarEvent { case sunrise, sunset, noon, midnight }
 
     public required init() { super.init() }
 
@@ -62,12 +62,14 @@ public final class MeeusCalculator: HorizonAdjustingCalculator, AstronomicalCalc
     }
 
     private func getUTCSunRiseSet(_ date: Date, _ location: GeoLocation, _ zenith: Double, _ adjustForElevation: Bool, _ solarEvent: SolarEvent) -> Double {
-        let localDate = Self.localDate(date, location)
-        let elevation = adjustForElevation ? (location.elevation ?? 0) : 0
-        let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
-        let julianDay = Self.julianDay(year: localDate.year, month: localDate.month, day: localDate.day)
-        let riseSet = getSunRiseSetUTC(julianDay, location.lat, -location.lng, adjustedZenith, solarEvent) / 60
-        return Self.normalizeHours(riseSet)
+        let julianDay = Self.julianDay(date, location)
+        return cached(julianDay, ResultKey(location, solarEvent, zenith: zenith, adjustForElevation: adjustForElevation)) {
+            let localDate = Self.localDate(date, location)
+            let elevation = elevation(for: solarEvent, at: location, adjust: adjustForElevation)
+            let adjustedZenith = adjustZenith(zenith, elevation: elevation, year: localDate.year, month: localDate.month, day: localDate.day)
+            let riseSet = getSunRiseSetUTC(julianDay, location.lat, -location.lng, adjustedZenith, solarEvent) / 60
+            return Self.normalizeHours(riseSet)
+        }
     }
 
     /// Return [solar noon](https://en.wikipedia.org/wiki/Noon#Solar_noon) (UTC) for the given day at the given location
@@ -79,9 +81,10 @@ public final class MeeusCalculator: HorizonAdjustingCalculator, AstronomicalCalc
     ///   - geoLocation: The location information used for astronomical calculating sun times.
     /// - Returns: the time in minutes from zero UTC
     public func getUTCNoon(date: Date, geoLocation: GeoLocation) -> Double {
-        let localDate = Self.localDate(date, geoLocation)
-        let noon = getSolarNoonMidnightUTC(Self.julianDay(year: localDate.year, month: localDate.month, day: localDate.day), -geoLocation.lng, .noon) / 60
-        return Self.normalizeHours(noon)
+        let julianDay = Self.julianDay(date, geoLocation)
+        return cached(julianDay, ResultKey(geoLocation, .noon)) {
+            Self.normalizeHours(getSolarNoonMidnightUTC(julianDay, -geoLocation.lng, .noon) / 60)
+        }
     }
 
     /// Return the [Universal Coordinated Time](https://en.wikipedia.org/wiki/Universal_Coordinated_Time) (UTC) of
@@ -102,9 +105,10 @@ public final class MeeusCalculator: HorizonAdjustingCalculator, AstronomicalCalc
     ///   year in Polar regions), `Double.nan` will be returned.
     /// - SeeAlso: `getUTCNoon()`
     public func getUTCMidnight(date: Date, geoLocation: GeoLocation) -> Double {
-        let localDate = Self.localDate(date, geoLocation)
-        let midnight = getSolarNoonMidnightUTC(Self.julianDay(year: localDate.year, month: localDate.month, day: localDate.day), -geoLocation.lng, .midnight) / 60
-        return Self.normalizeHours(midnight)
+        let julianDay = Self.julianDay(date, geoLocation)
+        return cached(julianDay, ResultKey(geoLocation, .midnight)) {
+            Self.normalizeHours(getSolarNoonMidnightUTC(julianDay, -geoLocation.lng, .midnight) / 60)
+        }
     }
 
     private func getSolarNoonMidnightUTC(_ julianDay: Double, _ longitude: Double, _ solarEvent: SolarEvent) -> Double {
@@ -126,6 +130,16 @@ public final class MeeusCalculator: HorizonAdjustingCalculator, AstronomicalCalc
         var equationOfTime = Self.getEquationOfTime(tnoon)
         var solarDeclination = Self.getSunDeclination(tnoon)
         var hourAngle = Self.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent)
+        if hourAngle.isNaN {
+            // Using the declination at noon, the sun never reaches this zenith today. The declination changes during the
+            // day, so it may still just reach it around midnight: try again with the values at that solar midnight (the
+            // one before sunrise, or after sunset) before reporting no event.
+            let midnight = noonmin + (solarEvent == .sunrise ? -720 : 720)
+            let tmidnight = getJulianCenturiesFromJulianDay(julianDay + midnight / 1440.0)
+            equationOfTime = Self.getEquationOfTime(tmidnight)
+            solarDeclination = Self.getSunDeclination(tmidnight)
+            hourAngle = Self.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent)
+        }
         var delta = longitude - toDegrees(hourAngle)
         var timeUTC = 720 + (4 * delta) - equationOfTime
         for _ in 0..<2 {

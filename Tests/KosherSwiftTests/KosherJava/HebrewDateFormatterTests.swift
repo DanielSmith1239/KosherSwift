@@ -2,7 +2,7 @@
 //  HebrewDateFormatterTests.swift
 //  KosherSwift
 //
-//  KosherJava has no HebrewDateFormatter unit test. These tests compare KosherSwift's formatter with KosherJava 2.5.0's
+//  KosherJava has no HebrewDateFormatter unit test. These tests compare KosherSwift's formatter with KosherJava 3.1.0's
 //  output, which Tests/KosherJavaParity/HebrewDateFormatterGolden.java writes to HebrewDateFormatterGolden.txt
 //  (run.sh checks that the file still matches KosherJava). KosherSwift returns nil where KosherJava returns "".
 //

@@ -29,15 +29,34 @@ public struct GeoLocation {
     /// - Returns: Returns the elevation in Meters.
     public let elevation: Double?
     
-    public init(lat: Double, lng: Double, timezone: TimeZone = Calendar.current.timeZone, elevation: Double? = nil, name: String = "") {
+    /// The height in meters of the eastern horizon (hills or buildings) above the base that `elevation` is measured
+    /// from. It only lowers the elevation used for sunrise; see `sunriseElevation`.
+    public let horizonElevationAtSunrise: Double
+
+    /// The height in meters of the western horizon above the base that `elevation` is measured from. It only lowers the
+    /// elevation used for sunset; see `sunsetElevation`.
+    public let horizonElevationAtSunset: Double
+    
+    /// - Precondition: The horizon elevations are finite and not negative.
+    public init(lat: Double, lng: Double, timezone: TimeZone = Calendar.current.timeZone, elevation: Double? = nil, name: String = "", horizonElevationAtSunrise: Double = 0, horizonElevationAtSunset: Double = 0) {
+        precondition(horizonElevationAtSunrise.isFinite && horizonElevationAtSunrise >= 0
+                     && horizonElevationAtSunset.isFinite && horizonElevationAtSunset >= 0,
+                     "Horizon elevation must be finite and not negative")
         self.lat = lat
         self.lng = lng
         self.timezone = timezone
         self.elevation = elevation
         self.name = name
+        self.horizonElevationAtSunrise = horizonElevationAtSunrise
+        self.horizonElevationAtSunset = horizonElevationAtSunset
     }
     
-    /// The time zone's standard (non-DST) offset in milliseconds, equivalent to Java's `TimeZone.getRawOffset()`.
+    /// The elevation used for sunrise: `elevation` less `horizonElevationAtSunrise`, and never below zero.
+    public var sunriseElevation: Double { max((elevation ?? 0) - horizonElevationAtSunrise, 0) }
+    
+    /// The elevation used for sunset: `elevation` less `horizonElevationAtSunset`, and never below zero.
+    public var sunsetElevation: Double { max((elevation ?? 0) - horizonElevationAtSunset, 0) }
+    
     var rawOffsetMillis: Double {
         Double(timezone.secondsFromGMT() - Int(timezone.daylightSavingTimeOffset())) * 1000
     }

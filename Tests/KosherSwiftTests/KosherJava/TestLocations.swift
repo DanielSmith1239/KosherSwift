@@ -57,9 +57,7 @@ enum TestLocations {
     }
 }
 
-/// KosherSwift is ported from KosherJava 2.5.0. KosherJava master refined the NOAA calculation (apparent solar radius,
-/// refraction and earth radius), which moves its results by up to about a third of a second. Times are therefore
-/// compared to the second, the precision any app displays.
+/// Times are compared to the second, the precision any app displays.
 let kosherJavaTolerance: TimeInterval = 1
 
 func assertInstant(_ actual: Date?, _ expectedIso: String?, _ label: String = "", accuracy: TimeInterval = kosherJavaTolerance, file: StaticString = #filePath, line: UInt = #line) {

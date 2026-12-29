@@ -3,7 +3,7 @@ import com.kosherjava.zmanim.hebrewcalendar.HebrewDateFormatter;
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar;
 
 /**
- * Prints KosherJava 2.5.0's HebrewDateFormatter output for the cases in
+ * Prints KosherJava 3.1.0's HebrewDateFormatter output for the cases in
  * Tests/KosherSwiftTests/KosherJava/HebrewDateFormatterGolden.txt, one tab-separated row per case. run.sh compares
  * this output with that file, and HebrewDateFormatterTests.swift checks KosherSwift against the same file.
  */
@@ -56,7 +56,7 @@ public class HebrewDateFormatterGolden {
 		HebrewDateFormatter heb = formatter(true, true, false, false);
 		HebrewDateFormatter hebNoGersh = formatter(true, false, false, false);
 		HebrewDateFormatter translit = formatter(false, true, false, false);
-		translit.setLongWeekFormat(true); // 2.5.0 only creates its day-of-week formatter here
+		translit.setLongWeekFormat(true); // long week format
 		HebrewDateFormatter hebShortWeek = formatter(true, true, false, false);
 		hebShortWeek.setLongWeekFormat(false);
 		for (int year = 5784; year <= 5785; year++) { // 5784 is a leap year
@@ -72,9 +72,9 @@ public class HebrewDateFormatterGolden {
 						heb.formatYomTov(cal), translit.formatYomTov(cal), heb.formatYomTov(israel), translit.formatYomTov(israel),
 						heb.formatRoshChodesh(cal), translit.formatRoshChodesh(cal),
 						heb.formatOmer(cal), translit.formatOmer(cal),
-						heb.formatParsha(cal), translit.formatParsha(cal), heb.formatParsha(israel), translit.formatParsha(israel),
-						heb.formatSpecialParsha(cal), translit.formatSpecialParsha(cal));
-				cal.forward(java.util.Calendar.DATE, 1);
+						heb.formatParshah(cal), translit.formatParshah(cal), heb.formatParshah(israel), translit.formatParshah(israel),
+						heb.formatSpecialParshah(cal), translit.formatSpecialParshah(cal));
+				cal.plusDays(1);
 			}
 		}
 		System.out.print(out);

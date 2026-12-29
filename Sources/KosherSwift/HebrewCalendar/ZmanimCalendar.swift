@@ -63,6 +63,14 @@ public class ZmanimCalendar: AstronomicalCalendar {
     /// - Returns: Returns the currently set candle lighting offset in minutes.
     /// - SeeAlso: `candleLighting()`, `candleLightingOffset`
     public let candleLightingOffset: Double
+
+    /// Whether ``chatzos()`` and ``chatzosHalayla()`` are the sun's transits (astronomical *chatzos*) or halfway between
+    /// sunrise and sunset, and between sunset and the next sunrise. KosherJava default: true.
+    public var useAstronomicalChatzos = true
+
+    /// Whether zmanim of days that are centered around *chatzos* (GRA, MGA and the like) are measured in half days
+    /// from sunrise or *alos* to *chatzos*, and from *chatzos* to sunset or *tzeis*. KosherJava default: false.
+    public var useAstronomicalChatzosForOtherZmanim = false
     
     public init(location: GeoLocation, date: Date, astronomicalCalculator: AstronomicalCalculator = NOAACalculator(), shouldUseElevation: Bool = false, candleLightingOffset: Double = 18) {
         self.shouldUseElevation = shouldUseElevation
@@ -120,7 +128,34 @@ public class ZmanimCalendar: AstronomicalCalendar {
 	///   is at least one day where the sun does not rise, and one where it does not set, nil will be returned.
 	///   See detailed explanation on top of the `AstronomicalCalendar` documentation.
 	/// - SeeAlso: `getSunTransit()`
-	public func chatzos() -> Date? { return getSunTransit() }
+	public func chatzos() -> Date? {
+        if useAstronomicalChatzos {
+            return getSunTransit()
+        }
+        return chatzosAsHalfDay() ?? getSunTransit()
+    }
+
+    /// Midnight following the day: the sun's lower transit, or halfway between sunset and the next sunrise when
+    /// ``useAstronomicalChatzos`` is false.
+    public func chatzosHalayla() -> Date? {
+        if useAstronomicalChatzos {
+            return getSolarMidnight()
+        }
+        let tomorrow = ZmanimCalendar(location: location, date: date(addingDays: 1), astronomicalCalculator: astronomicalCalculator, shouldUseElevation: shouldUseElevation, candleLightingOffset: candleLightingOffset)
+        guard let sunset = seaLevelSunset, let sunrise = tomorrow.seaLevelSunrise else { return getSolarMidnight() }
+        return getSunTransit(start: sunset, end: sunrise)
+    }
+
+    /// The time between sea level sunrise or sunset and the sun reaching `degrees` below the horizon, as a fraction of a
+    /// GRA *shaah zmanis*. Nil if any of them doesn't occur.
+    public func percentOfShaahZmanisFromDegrees(_ degrees: Double, sunset: Bool) -> Double? {
+        let zenith = Zenith.geometric.rawValue + degrees
+        let twilight = sunset ? getSunsetOffsetByDegrees(offset: zenith) : getSunriseOffsetByDegrees(offset: zenith)
+        guard let sunrise = seaLevelSunrise, let set = seaLevelSunset, let twilight else { return nil }
+        let shaahZmanis = set.timeIntervalSince(sunrise) / 12
+        let fromRiseOrSet = sunset ? twilight.timeIntervalSince(set) : sunrise.timeIntervalSince(twilight)
+        return fromRiseOrSet / shaahZmanis
+    }
 
     /// This method returns the latest *zman krias shema* (time to recite shema in the morning) that is 3 * *shaos
     /// zmaniyos* (solar hours) after sunrise or sea level sunrise (depending on the `shouldUseElevation` setting),
@@ -132,7 +167,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   where it does not set, nil will be returned. See the detailed explanation on top of the
     ///   `AstronomicalCalendar` documentation.
     /// - SeeAlso: `calculateLatestZmanShema()`, `shaahZmanisGra()`, `shouldUseElevation`, `latestShemaBaalHatanya()`
-    public func latestShemaGra() -> Date? { calculateLatestZmanShema(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func latestShemaGra() -> Date? { calculateLatestZmanShema(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
 
     /// This method returns the latest *zman krias shema* (time to recite shema in the morning) that is 3 * *shaos
     /// zmaniyos* (solar hours) after `alos72()`, according to the [Magen Avraham
@@ -145,7 +180,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateLatestZmanShema()`, `shaahZmanis72Minutes()`, `alos72()`, `latestShemaMGA72Minutes()`
-    public func latestShemaMga() -> Date? { calculateLatestZmanShema(alos72(), tzeis72()) }
+    public func latestShemaMga() -> Date? { calculateLatestZmanShema(alos72(), tzeis72(), synchronous: true) }
 
     /// This method returns the *tzais* (nightfall) based on the opinion of *Rabbeinu Tam* that *tzais hakochavim* is
     /// calculated as 72 minutes, the time it takes to walk 4 *Mil* at 18 minutes a *Mil*. According to the [Machtzis
@@ -180,7 +215,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
             let offsetDate = getSunsetOffsetByDegrees(offsetZenith: .z7_083)
             return AstronomicalCalendar.getTimeOffset(time: offsetDate, offset: -13.5 * AstronomicalCalendar.minuteMillis)
         } else if todayCal.dow == .friday || todayCal.isErevYomTov {
-            return AstronomicalCalendar.getTimeOffset(time: seaLevelSunset, offset: -candleLightingOffset * AstronomicalCalendar.minuteMillis)
+            return getCandleLighting()
         }
         
         return nil
@@ -189,7 +224,9 @@ public class ZmanimCalendar: AstronomicalCalendar {
     /// KosherJava getCandleLighting(): sea-level sunset minus the candle lighting offset, on any day. candleLighting()
     /// only returns a time on days candles are lit.
     public func getCandleLighting() -> Date? {
-        AstronomicalCalendar.getTimeOffset(time: seaLevelSunset, offset: -candleLightingOffset * AstronomicalCalendar.minuteMillis)
+        guard let candleLighting = AstronomicalCalendar.getTimeOffset(time: seaLevelSunset, offset: -candleLightingOffset * AstronomicalCalendar.minuteMillis) else { return nil }
+        if let plag = calculatePlagHamincha(), candleLighting < plag { return nil }
+        return candleLighting
     }
 
     /// KosherJava master getChatzosHayomAsHalfDay(): halfway between sea-level sunrise and sunset.
@@ -208,7 +245,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateLatestTefila()`, `shaahZmanisGra()`, `latestTefilaBaalHatanya()`
-    public func latestTefilaGra() -> Date? { calculateLatestTefila(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func latestTefilaGra() -> Date? { calculateLatestTefila(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
 
     /// This method returns the latest *zman tfila* (time to recite shema in the morning) that is 4 * *shaos zmaniyos*
     /// (solar hours) after `alos72()`, according to the *[Magen Avraham
@@ -221,7 +258,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   set), nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculateLatestTefila()`, `shaahZmanisMga()`, `alos72()`
-    public func latestTefilaMga() -> Date? { calculateLatestTefila(alos72(), tzeis72()) }
+    public func latestTefilaMga() -> Date? { calculateLatestTefila(alos72(), tzeis72(), synchronous: true) }
 
     /// A method that returns a *shaah zmanis* (`getTemporalHour()`) according to the opinion of the
     /// *[GRA](https://en.wikipedia.org/wiki/Vilna_Gaon)*. This calculation divides the day based on the opinion of the
@@ -336,7 +373,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   documentation.
     /// - SeeAlso: `calculateMinchaKetana()`, `shaahZmanisGra()`, `calculateMinchaGedolah()`,
     ///   `minchaKetanaBaalHatanya()`
-    public func calculateMinchaKetana() -> Date? { calculateMinchaKetana(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func calculateMinchaKetana() -> Date? { calculateMinchaKetana(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
     
     /// A generic method for calculating *plag hamincha* (the earliest time that Shabbos can be started) that is 10.75
     /// hours after the start of the day, (or 1.25 hours before the end of the day) based on the start and end of the
@@ -369,7 +406,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   set, nil will be returned. See detailed explanation on top of the `AstronomicalCalendar`
     ///   documentation.
     /// - SeeAlso: `calculatePlagHamincha()`, `plagHaminchaBaalHatanya()`
-    public func calculatePlagHamincha() -> Date? { calculatePlagHamincha(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func calculatePlagHamincha() -> Date? { calculatePlagHamincha(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
     
     /// A generic method for calculating the latest *mincha gedola* (the earliest time to recite the mincha prayers)
     /// that is 6.5 * *shaos zmaniyos* (temporal hours) after the start of the day, calculated using the start and end
@@ -407,8 +444,55 @@ public class ZmanimCalendar: AstronomicalCalendar {
     ///   documentation.
     /// - SeeAlso: `calculateMinchaGedolah()`, `shaahZmanisGra()`, `calculateMinchaKetana()`,
     ///   `minchaGedolaBaalHatanya()`
-    public func calculateMinchaGedolah() -> Date? { calculateMinchaGedolah(elevationAdjustedSunrise, elevationAdjustedSunset) }
+    public func calculateMinchaGedolah() -> Date? { calculateMinchaGedolah(elevationAdjustedSunrise, elevationAdjustedSunset, synchronous: true) }
     
+    // Half-day forms. With `synchronous` true (the day is centered around chatzos) and
+    // useAstronomicalChatzosForOtherZmanim set, the zman is measured in the half day before or after chatzos.
+
+    public func calculateLatestZmanShema(_ dayStart: Date?, _ dayEnd: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: dayStart, endOfHalfDay: chatzos(), hours: 3)
+        }
+        return calculateLatestZmanShema(dayStart, dayEnd)
+    }
+
+    public func calculateLatestTefila(_ dayStart: Date?, _ dayEnd: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: dayStart, endOfHalfDay: chatzos(), hours: 4)
+        }
+        return calculateLatestTefila(dayStart, dayEnd)
+    }
+
+    public func calculateMinchaGedolah(_ dayStart: Date?, _ dayEnd: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: chatzos(), endOfHalfDay: dayEnd, hours: 0.5)
+        }
+        return calculateMinchaGedolah(dayStart, dayEnd)
+    }
+
+    public func calculateMinchaKetana(_ dayStart: Date?, _ dayEnd: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: chatzos(), endOfHalfDay: dayEnd, hours: 3.5)
+        }
+        return calculateMinchaKetana(dayStart, dayEnd)
+    }
+
+    public func calculatePlagHamincha(_ dayStart: Date?, _ dayEnd: Date?, synchronous: Bool) -> Date? {
+        if synchronous && useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: chatzos(), endOfHalfDay: dayEnd, hours: 4.75)
+        }
+        return calculatePlagHamincha(dayStart, dayEnd)
+    }
+
+    /// Five *shaos zmaniyos* into the day, for burning *chametz*.
+    func calculateBiurChametz(_ dayStart: Date?, _ dayEnd: Date?) -> Date? {
+        guard let dayStart, let dayEnd else { return nil }
+        if useAstronomicalChatzosForOtherZmanim {
+            return getHalfDayBasedZman(startOfHalfDay: dayStart, endOfHalfDay: chatzos(), hours: 5)
+        }
+        return shaahZmanisBasedZman(dayStart, dayEnd, 5)
+    }
+
     /// A generic utility method for calculating any *shaah zmanis* (temporal hour) based *zman* with the day defined as
     /// the start and end of day (or night) and the number of *shaahos zmaniyos* passed to the method. This simplifies
     /// the code in other methods such as `calculatePlagHamincha()` and cuts down on code replication. As an example,

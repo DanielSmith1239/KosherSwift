@@ -823,7 +823,7 @@ day	5784	12	11	י״א אדר א׳ תשפ״ד	יא אדר א תשפד	11 Adar I, 
 day	5784	12	12	י״ב אדר א׳ תשפ״ד	יב אדר א תשפד	12 Adar I, 5784	אדר א׳	אדר א	Adar I	רביעי	ד׳	Wednesday														
 day	5784	12	13	י״ג אדר א׳ תשפ״ד	יג אדר א תשפד	13 Adar I, 5784	אדר א׳	אדר א	Adar I	חמישי	ה׳	Thursday														
 day	5784	12	14	י״ד אדר א׳ תשפ״ד	יד אדר א תשפד	14 Adar I, 5784	אדר א׳	אדר א	Adar I	ששי	ו׳	Friday	פורים קטן	Purim Katan	פורים קטן	Purim Katan										
-day	5784	12	15	ט״ו אדר א׳ תשפ״ד	טו אדר א תשפד	15 Adar I, 5784	אדר א׳	אדר א	Adar I	שבת	ש׳	Shabbos	פורים שושן קטן	Shushan Purim Katan	פורים שושן קטן	Shushan Purim Katan					תצוה	Tetzaveh	תצוה	Tetzaveh		
+day	5784	12	15	ט״ו אדר א׳ תשפ״ד	טו אדר א תשפד	15 Adar I, 5784	אדר א׳	אדר א	Adar I	שבת	ש׳	Shabbos	שושן פורים קטן	Shushan Purim Katan	שושן פורים קטן	Shushan Purim Katan					תצוה	Tetzaveh	תצוה	Tetzaveh		
 day	5784	12	16	ט״ז אדר א׳ תשפ״ד	טז אדר א תשפד	16 Adar I, 5784	אדר א׳	אדר א	Adar I	ראשון	א׳	Sunday														
 day	5784	12	17	י״ז אדר א׳ תשפ״ד	יז אדר א תשפד	17 Adar I, 5784	אדר א׳	אדר א	Adar I	שני	ב׳	Monday														
 day	5784	12	18	י״ח אדר א׳ תשפ״ד	יח אדר א תשפד	18 Adar I, 5784	אדר א׳	אדר א	Adar I	שלישי	ג׳	Tuesday														
@@ -853,7 +853,7 @@ day	5784	13	11	י״א אדר ב׳ תשפ״ד	יא אדר ב תשפד	11 Adar II,
 day	5784	13	12	י״ב אדר ב׳ תשפ״ד	יב אדר ב תשפד	12 Adar II, 5784	אדר ב׳	אדר ב	Adar II	ששי	ו׳	Friday														
 day	5784	13	13	י״ג אדר ב׳ תשפ״ד	יג אדר ב תשפד	13 Adar II, 5784	אדר ב׳	אדר ב	Adar II	שבת	ש׳	Shabbos									ויקרא	Vayikra	ויקרא	Vayikra	זכור	Zachor
 day	5784	13	14	י״ד אדר ב׳ תשפ״ד	יד אדר ב תשפד	14 Adar II, 5784	אדר ב׳	אדר ב	Adar II	ראשון	א׳	Sunday	פורים	Purim	פורים	Purim										
-day	5784	13	15	ט״ו אדר ב׳ תשפ״ד	טו אדר ב תשפד	15 Adar II, 5784	אדר ב׳	אדר ב	Adar II	שני	ב׳	Monday	פורים שושן	Shushan Purim	פורים שושן	Shushan Purim										
+day	5784	13	15	ט״ו אדר ב׳ תשפ״ד	טו אדר ב תשפד	15 Adar II, 5784	אדר ב׳	אדר ב	Adar II	שני	ב׳	Monday	שושן פורים	Shushan Purim	שושן פורים	Shushan Purim										
 day	5784	13	16	ט״ז אדר ב׳ תשפ״ד	טז אדר ב תשפד	16 Adar II, 5784	אדר ב׳	אדר ב	Adar II	שלישי	ג׳	Tuesday														
 day	5784	13	17	י״ז אדר ב׳ תשפ״ד	יז אדר ב תשפד	17 Adar II, 5784	אדר ב׳	אדר ב	Adar II	רביעי	ד׳	Wednesday														
 day	5784	13	18	י״ח אדר ב׳ תשפ״ד	יח אדר ב תשפד	18 Adar II, 5784	אדר ב׳	אדר ב	Adar II	חמישי	ה׳	Thursday														
@@ -1208,7 +1208,7 @@ day	5785	12	11	י״א אדר תשפ״ה	יא אדר תשפה	11 Adar, 5785	אד�
 day	5785	12	12	י״ב אדר תשפ״ה	יב אדר תשפה	12 Adar, 5785	אדר	אדר	Adar	רביעי	ד׳	Wednesday														
 day	5785	12	13	י״ג אדר תשפ״ה	יג אדר תשפה	13 Adar, 5785	אדר	אדר	Adar	חמישי	ה׳	Thursday	תענית אסתר	Fast of Esther	תענית אסתר	Fast of Esther										
 day	5785	12	14	י״ד אדר תשפ״ה	יד אדר תשפה	14 Adar, 5785	אדר	אדר	Adar	ששי	ו׳	Friday	פורים	Purim	פורים	Purim										
-day	5785	12	15	ט״ו אדר תשפ״ה	טו אדר תשפה	15 Adar, 5785	אדר	אדר	Adar	שבת	ש׳	Shabbos	פורים שושן	Shushan Purim	פורים שושן	Shushan Purim					כי תשא	Ki Sisa	כי תשא	Ki Sisa		
+day	5785	12	15	ט״ו אדר תשפ״ה	טו אדר תשפה	15 Adar, 5785	אדר	אדר	Adar	שבת	ש׳	Shabbos	שושן פורים	Shushan Purim	שושן פורים	Shushan Purim					כי תשא	Ki Sisa	כי תשא	Ki Sisa		
 day	5785	12	16	ט״ז אדר תשפ״ה	טז אדר תשפה	16 Adar, 5785	אדר	אדר	Adar	ראשון	א׳	Sunday														
 day	5785	12	17	י״ז אדר תשפ״ה	יז אדר תשפה	17 Adar, 5785	אדר	אדר	Adar	שני	ב׳	Monday														
 day	5785	12	18	י״ח אדר תשפ״ה	יח אדר תשפה	18 Adar, 5785	אדר	אדר	Adar	שלישי	ג׳	Tuesday														

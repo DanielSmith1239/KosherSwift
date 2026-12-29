@@ -15,18 +15,14 @@ run() { # tag, test class
 	java -cp "$WORK/$1-classes" "$2"
 }
 
-# Pin the JVM default time zone like the Swift tests' device zone; the 2.5.0 formatter run below reads it
+# Pin the JVM default time zone like the Swift tests' device zone
 export TZ=America/New_York
 run 3.1.0 KosherJavaParity
 run 3.1.0 KosherJavaYerushalmiParity
 
-# HebrewDateFormatterTests.swift reads KosherJava 2.5.0's formatter output from HebrewDateFormatterGolden.txt.
-# Still 2.5.0: 3.x writes Shushan Purim as "שושן פורים" (2.5.0: "פורים שושן"), which KosherSwift doesn't do yet.
-echo "== HebrewDateFormatterGolden (KosherJava 2.5.0)"
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch 2.5.0 https://github.com/KosherJava/zmanim "$WORK/2.5.0"
-mkdir -p "$WORK/2.5.0-classes"
-javac -nowarn -encoding UTF-8 -d "$WORK/2.5.0-classes" $(find "$WORK/2.5.0/src/main/java" -name '*.java')
-javac -nowarn -encoding UTF-8 -cp "$WORK/2.5.0-classes" -d "$WORK/2.5.0-classes" "$HERE/HebrewDateFormatterGolden.java"
-java -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Duser.language=en -Duser.country=US -cp "$WORK/2.5.0-classes" HebrewDateFormatterGolden > "$WORK/golden.txt"
+# HebrewDateFormatterTests.swift reads KosherJava 3.1.0's formatter output from HebrewDateFormatterGolden.txt
+echo "== HebrewDateFormatterGolden (KosherJava 3.1.0)"
+javac -nowarn -encoding UTF-8 -cp "$WORK/3.1.0-classes" -d "$WORK/3.1.0-classes" "$HERE/HebrewDateFormatterGolden.java"
+java -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Duser.language=en -Duser.country=US -cp "$WORK/3.1.0-classes" HebrewDateFormatterGolden > "$WORK/golden.txt"
 diff "$HERE/../KosherSwiftTests/KosherJava/HebrewDateFormatterGolden.txt" "$WORK/golden.txt"
 echo "$(wc -l < "$WORK/golden.txt") rows match HebrewDateFormatterGolden.txt"
